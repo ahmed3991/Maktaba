@@ -53,8 +53,10 @@ fun BookListScreen(
                 } else {
                     BookList(
                         books = books,
+                        totalPages = viewModel.totalPages,
                         modifier = Modifier.fillMaxSize()
                     )
+
                 }
             }
         }
@@ -67,110 +69,116 @@ fun BookListScreen(
 @Composable
 fun BookList(
     books: List<Book>,
+    totalPages: Int,
     modifier: Modifier = Modifier
-) {
-    /**
-      *BONUS 1: Book Counter Feature
-      * Displays the total number of books at the top of the screen
-      */
-    Column(modifier = modifier) {
+)
+ {
+    // BONUS 1 - Display total number of books
+Column(modifier = modifier) {
 
-        Text(
-            text = "Total Books: ${books.size}",
-            modifier = Modifier.padding(16.dp),
-            style = MaterialTheme.typography.titleMedium
-        )
+  Text(
+      text = "Total Books: ${books.size}",
+      modifier = Modifier.padding(16.dp),
+      style = MaterialTheme.typography.titleMedium
+  )
+    // BONUS 2 - Display total pages below book count
 
-        LazyColumn(
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(books) { book ->
-                BookItem(book = book)
-            }
-        }
-    }
+    Text(
+        text = "Total Pages: $totalPages",
+        modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
+        style = MaterialTheme.typography.bodyLarge
+    )
+
+  LazyColumn(
+      contentPadding = PaddingValues(16.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp)
+  ) {
+      items(books) { book ->
+          BookItem(book = book)
+      }
+  }
+}
 
 }
 
 /**
- * Composable for displaying a single book item
- */
+* Composable for displaying a single book item
+*/
 @Composable
 fun BookItem(book: Book) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Text(
-                text = book.title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        text = "ISBN:",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = if (book.isbn.isEmpty()) "Not set" else book.isbn,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-                
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = "Pages:",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = if (book.nbPages == 0) "Not set" else "${book.nbPages}",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
-        }
-    }
+Card(
+  modifier = Modifier.fillMaxWidth(),
+  elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+) {
+  Column(
+      modifier = Modifier
+          .fillMaxWidth()
+          .padding(16.dp)
+  ) {
+      Text(
+          text = book.title,
+          style = MaterialTheme.typography.titleLarge,
+          fontWeight = FontWeight.Bold
+      )
+
+      Spacer(modifier = Modifier.height(8.dp))
+
+      Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween
+      ) {
+          Column {
+              Text(
+                  text = "ISBN:",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant
+              )
+              Text(
+                  text = if (book.isbn.isEmpty()) "Not set" else book.isbn,
+                  style = MaterialTheme.typography.bodyMedium
+              )
+          }
+
+          Column(horizontalAlignment = Alignment.End) {
+              Text(
+                  text = "Pages:",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant
+              )
+              Text(
+                  text = if (book.nbPages == 0) "Not set" else "${book.nbPages}",
+                  style = MaterialTheme.typography.bodyMedium
+              )
+          }
+      }
+  }
+}
 }
 
 /**
- * Composable for displaying empty state message
- */
+* Composable for displaying empty state message
+*/
 @Composable
 fun EmptyBooksMessage(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "📚",
-            style = MaterialTheme.typography.displayLarge
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "No books in your library",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Complete the TODO exercises in BookRepository.kt",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+Column(
+  modifier = modifier,
+  horizontalAlignment = Alignment.CenterHorizontally
+) {
+  Text(
+      text = "📚",
+      style = MaterialTheme.typography.displayLarge
+  )
+  Spacer(modifier = Modifier.height(16.dp))
+  Text(
+      text = "No books in your library",
+      style = MaterialTheme.typography.titleMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant
+  )
+  Spacer(modifier = Modifier.height(8.dp))
+  Text(
+      text = "Complete the TODO exercises in BookRepository.kt",
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant
+  )
+}
 }

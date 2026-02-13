@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
  * This follows the MVVM pattern where ViewModel acts as a bridge between
  * the UI and the business logic (Use Cases)
  */
+
+
 class BookViewModel(
     private val getBooksUseCase: GetBooksUseCase
 ) : ViewModel() {
@@ -27,6 +29,10 @@ class BookViewModel(
     // Loading state
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    // BONUS 2 - Total Pages of all books
+    val totalPages: Int
+        get() = books.value.sumOf { it.nbPages }
 
     init {
         // Load books when ViewModel is created
