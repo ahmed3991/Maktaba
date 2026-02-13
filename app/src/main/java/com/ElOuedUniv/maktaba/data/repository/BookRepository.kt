@@ -96,6 +96,12 @@ class BookRepository {
     fun getAllBooks(): List<Book> {
         return booksList
     }
+    // ==============================
+    // BONUS 3: Get books with more than 400 pages
+    // ==============================
+    fun getLongBooks(): List<Book> {
+        return booksList.filter { it.nbPages > 400 }
+    }
 
     /**
       *Get a book by ISBN
