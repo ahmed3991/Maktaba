@@ -13,6 +13,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.ElOuedUniv.maktaba.data.repository.BookRepository
 
 /**
  * Main screen displaying the list of books
@@ -24,6 +28,8 @@ fun BookListScreen(
 ) {
     val books by viewModel.books.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    var showOnlyLong by remember { mutableStateOf(false) }
+
 
     Scaffold(
         topBar = {
@@ -36,25 +42,74 @@ fun BookListScreen(
             )
         }
     ) { paddingValues ->
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+
             if (isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center)
                 )
             } else {
+
                 if (books.isEmpty()) {
                     EmptyBooksMessage(
                         modifier = Modifier.align(Alignment.Center)
                     )
                 } else {
-                    BookList(
-                        books = books,
+
+                    Column(
                         modifier = Modifier.fillMaxSize()
-                    )
+                    ) {
+
+                        // عدد الكتب
+                        Text(
+                            text = "Total Books: ${books.size}",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(16.dp)
+                        )
+
+                        // مجموع الصفحات
+                        Text(
+                            text = "Total Pages: ${viewModel.totalPages()} pages",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Show Long Books Only",
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+
+                            Switch(
+                                checked = showOnlyLong,
+                                onCheckedChange = { isChecked ->
+                                    showOnlyLong = isChecked
+                                }
+                            )
+                        }
+
+                        val displayedBooks = if (showOnlyLong) {
+                            viewModel.getLongBooks()
+                        } else {
+                            books
+                        }
+
+                        BookList(
+                            books = displayedBooks,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
         }
@@ -99,9 +154,9 @@ fun BookItem(book: Book) {
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
-            
+
             Spacer(modifier = Modifier.height(8.dp))
-            
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -117,7 +172,7 @@ fun BookItem(book: Book) {
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
-                
+
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "Pages:",
