@@ -1,5 +1,6 @@
 package com.ElOuedUniv.maktaba.presentation.viewmodel
 
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ElOuedUniv.maktaba.data.model.Book
@@ -55,4 +56,12 @@ class BookViewModel(
     fun refreshBooks() {
         loadBooks()
     }
+
+    fun getLongBooks(): List<Book> {
+        return _books.value.filter { it.nbPages > 400 }
+    }
+    fun totalPages(): Int {
+        return _books.value.sumOf { it.nbPages }
+    }
+
 }
