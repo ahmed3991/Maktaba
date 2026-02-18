@@ -1,18 +1,41 @@
 package com.ElOuedUniv.maktaba.presentation.screens
 
-import androidx.compose.foundation.layout.*
+import android.R.attr.checked
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
+
 
 /**
  * Main screen displaying the list of books
@@ -22,39 +45,69 @@ import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
 fun BookListScreen(
     viewModel: BookViewModel
 ) {
-    val books by viewModel.books.collectAsState()
+    val books by viewModel.displayedBooks.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
-
+    val totalPages by viewModel.totalPages.collectAsState()
+    val showLongBooksOnly by viewModel.showLongBooksOnly.collectAsState()
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Maktaba - My Library") },
+                title = { Text("Maktaba")},
+                actions = {
+                    Text(text = "Only long books")
+                    var checked by remember { mutableStateOf(false) }
+                    Switch(
+                        checked = checked,
+                        onCheckedChange = { viewModel.toggleFilter(); checked = it },
+                        modifier = Modifier.padding(12.dp)
+
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
+
             )
+
         }
     ) { paddingValues ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
-            } else {
-                if (books.isEmpty()) {
-                    EmptyBooksMessage(
+            /*Display total number of books*/
+            Text(
+                text = "Total Books: ${books.size}",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(12.dp)
+            )
+            Text(
+                text = "Total Pages: $totalPages",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(start = 12.dp, bottom = 6.dp)
+            )
+
+
+            Box(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center)
                     )
                 } else {
-                    BookList(
-                        books = books,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    if (books.isEmpty()) {
+                        EmptyBooksMessage(
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    } else {
+                        BookList(
+                            books = books,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
         }
@@ -99,9 +152,9 @@ fun BookItem(book: Book) {
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
-            
+
             Spacer(modifier = Modifier.height(8.dp))
-            
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -113,11 +166,11 @@ fun BookItem(book: Book) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = if (book.isbn.isEmpty()) "Not set" else book.isbn,
+                        text = book.isbn.ifEmpty { "Not set" },
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
-                
+
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "Pages:",
