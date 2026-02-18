@@ -5,8 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.domain.usecase.GetBooksUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -20,13 +24,32 @@ class BookViewModel(
 
     // Private mutable state for internal use
     private val _books = MutableStateFlow<List<Book>>(emptyList())
-    
+
     // Public immutable state for UI observation
     val books: StateFlow<List<Book>> = _books.asStateFlow()
 
     // Loading state
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+
+    private val _showLongBooksOnly = MutableStateFlow(false)
+    val showLongBooksOnly: StateFlow<Boolean> = _showLongBooksOnly.asStateFlow()
+
+    private val _totalPages = MutableStateFlow(false)
+
+
+    val displayedBooks: StateFlow<List<Book>> = _books
+        .combine(_showLongBooksOnly) { allBooks, filter ->
+            if (filter) {allBooks.filter { it.nbPages > 400 }}
+            else {allBooks}
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val totalPages: StateFlow<Int> = displayedBooks
+        .map { books -> books.sumOf { it.nbPages } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    /* val totalPages: Int = books.value.sumOf { it.nbPages } */
 
     init {
         // Load books when ViewModel is created
@@ -55,4 +78,10 @@ class BookViewModel(
     fun refreshBooks() {
         loadBooks()
     }
+    // Toggle filter
+    fun toggleFilter() {
+        _showLongBooksOnly.value = !_showLongBooksOnly.value;
+
+    }
+
 }
