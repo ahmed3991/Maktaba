@@ -56,16 +56,7 @@ fun BookListScreen(
                 } else {
 
                     Column(modifier = Modifier.fillMaxSize()) {
-                        // ---------------- TextField للبحث ----------------
-                        val searchQuery by viewModel.query.collectAsState()
-                        OutlinedTextField(
-                            value = searchQuery,
-                            onValueChange = { viewModel.setSearchQuery(it) },
-                            label = { Text("بحث الكتب") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
-                        )
+
 
                         Spacer(modifier = Modifier.height(8.dp))
                         //  عداد ال

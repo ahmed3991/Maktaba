@@ -27,18 +27,7 @@ class BookViewModel(
 
     // Private mutable state for internal use
     private val _books = MutableStateFlow<List<Book>>(emptyList())
-    // ---------------- البحث ----------------
-    private val _query = MutableStateFlow("")  // نص البحث الحالي
-    val query: StateFlow<String> = _query.asStateFlow()
-    //
-    val filteredBooks: StateFlow<List<Book>> = combine(_books, _query) { books, q ->
-        if (q.isBlank()) books
-        else books.filter { it.title.contains(q, ignoreCase = true) }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    fun setSearchQuery(newQuery: String) {
-        _query.value = newQuery
-    }
     // Public immutable state for UI observation
     val books: StateFlow<List<Book>> = _books.asStateFlow()
     //
