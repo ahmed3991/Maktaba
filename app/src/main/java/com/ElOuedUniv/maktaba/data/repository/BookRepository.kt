@@ -62,12 +62,12 @@ class BookRepository {
      * Choose books related to Computer Science, Programming, or any topic you like.
      * Remember to include complete information (ISBN, title, nbPages).
      *
+     *
      * Tip: You can find ISBN numbers for books on:
      * - Google Books
      * - Amazon
-     * - GoodReads
-     */
-
+     * - GoodRead
+     * /
     /**
      * Get all books from the repository
      * @return List of all books
