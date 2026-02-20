@@ -24,7 +24,10 @@ fun BookListScreen(
 ) {
     val books by viewModel.books.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
-
+    //
+    val total by viewModel.totalBooks.collectAsState()
+// متغير لعدد صفحات
+    val pages by viewModel.totalPages.collectAsState()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -51,15 +54,52 @@ fun BookListScreen(
                         modifier = Modifier.align(Alignment.Center)
                     )
                 } else {
-                    BookList(
-                        books = books,
-                        modifier = Modifier.fillMaxSize()
-                    )
+
+                    Column(modifier = Modifier.fillMaxSize()) {
+
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                        //  عداد ال
+                        Text(
+                            text = "عدد الكتب: $total",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(16.dp)
+                        )
+
+                        //  مجموع الصفحات
+                        Text(
+                            text = "إجمالي الصفحات: $pages",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        //  زر تصفية الكتب الطويلة (>400 صفحة)
+                        Button(
+                            onClick = { viewModel.loadLongBooks() },
+                            modifier = Modifier
+                                .padding(horizontal = 7.dp)
+                                .fillMaxWidth()
+                        ) {
+                            Text("عرض الكتب الطويلة (>400 صفحة)")
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        //  قائمة الكتب
+                        BookList(
+                            books = books,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
+
             }
         }
     }
 }
+
 
 /**
  * Composable for displaying a list of books
@@ -99,9 +139,9 @@ fun BookItem(book: Book) {
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
-            
+
             Spacer(modifier = Modifier.height(8.dp))
-            
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -117,7 +157,7 @@ fun BookItem(book: Book) {
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
-                
+
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "Pages:",
@@ -138,6 +178,7 @@ fun BookItem(book: Book) {
  * Composable for displaying empty state message
  */
 @Composable
+
 fun EmptyBooksMessage(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
