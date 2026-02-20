@@ -20,4 +20,10 @@ class GetBooksUseCase(
     operator fun invoke(): List<Book> {
         return bookRepository.getAllBooks()
     }
+
+   //
+    //ترجع قائمة الكتب الي صفحاتها اكثر من 400 صفحة
+    fun getLongBooks(): List<Book> {
+        return bookRepository.getAllBooks().filter { it.nbPages > 400 }
+    }
 }
