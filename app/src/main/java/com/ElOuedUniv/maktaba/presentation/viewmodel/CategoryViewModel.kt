@@ -14,7 +14,9 @@ class CategoryViewModel(
 
     private val _categories = MutableStateFlow<List<Category>>(emptyList())
     val categories: StateFlow<List<Category>> = _categories.asStateFlow()
-
+    fun getCategoryById(id: String): Category? {
+        return categories.value.find { it.id == id }
+    }
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
