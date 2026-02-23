@@ -61,13 +61,25 @@ class BookRepository {
      * Add 5 more books to the list above.
      * Choose books related to Computer Science, Programming, or any topic you like.
      * Remember to include complete information (ISBN, title, nbPages).
-     *
-     *
-     * Tip: You can find ISBN numbers for books on:
-     * - Google Books
-     * - Amazon
-     * - GoodRead
-     * /
+     */
+    class BookRepository {
+
+        private val booksList = mutableListOf(
+            Book("9780134685991", "Effective Java", 416),
+            Book("9781491950357", "Learning Python", 1648),
+            Book("9780262033848", "Introduction to Algorithms", 1312),
+            Book("9780134494166", "Clean Architecture", 432),
+            Book("9780131103627", "The C Programming Language", 288)
+        )
+
+        fun getAllBooks(): List<Book> {
+            return booksList
+        }
+
+        fun getBookByIsbn(isbn: String): Book? {
+            return booksList.find { it.isbn == isbn }
+        }
+    }
     /**
      * Get all books from the repository
      * @return List of all books
@@ -84,4 +96,3 @@ class BookRepository {
     fun getBookByIsbn(isbn: String): Book? {
         return booksList.find { it.isbn == isbn }
     }
-}
