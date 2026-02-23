@@ -1,5 +1,4 @@
 package com.ElOuedUniv.maktaba.data.repository
-
 import com.ElOuedUniv.maktaba.data.model.Book
 
 /**
@@ -95,4 +94,9 @@ class BookRepository {
      */
     fun getBookByIsbn(isbn: String): Book? {
         return booksList.find { it.isbn == isbn }
+        fun searchBooksByTitle(query: String): List<Book> {
+            return booksList.filter {
+                it.title.contains(query, ignoreCase = true)
+            }
+        }
     }
