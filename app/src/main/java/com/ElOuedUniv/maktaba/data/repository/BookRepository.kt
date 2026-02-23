@@ -99,3 +99,7 @@ class BookRepository {
             }
         }
     }
+    fun getLongBooks(): List<Book> {
+        return booksList.filter { it.nbPages > 400 }
+    }
+}
