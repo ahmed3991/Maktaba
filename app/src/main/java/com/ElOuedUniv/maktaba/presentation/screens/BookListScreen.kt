@@ -60,7 +60,26 @@ fun BookListScreen(
         }
     }
 }
+Text(text = "Total Books: ${books.size}")
+Text(text = "Total Pages: $totalPages")
 
+Spacer(modifier = Modifier.height(16.dp))
+
+if (books.isEmpty()) {
+    Text("No books available")
+} else {
+    LazyColumn {
+        items(books) { book ->
+            Column(modifier = Modifier.padding(8.dp)) {
+                Text(text = book.title)
+                Text(text = "ISBN: ${book.isbn}")
+                Text(text = "Pages: ${book.nbPages}")
+            }
+        }
+    }
+}
+}
+}
 /**
  * Composable for displaying a list of books
  */

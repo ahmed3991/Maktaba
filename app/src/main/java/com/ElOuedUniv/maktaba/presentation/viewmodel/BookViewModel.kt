@@ -56,3 +56,7 @@ class BookViewModel(
         loadBooks()
     }
 }
+val totalPages: StateFlow<Int> = _books.map { list ->
+    list.sumOf { it.nbPages }
+}.stateIn(viewModelScope, SharingStarted.Lazily, 0)
+}
