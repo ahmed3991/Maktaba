@@ -69,23 +69,42 @@ fun CategoryListView(
     }
 }
 
-@Composable
-fun CategoryList(
-    categories: List<Category>,
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+
+
+    @Composable
+    fun CategoryList(
+        categories: List<Category>,
+        modifier: Modifier = Modifier
     ) {
-        items(categories) { category ->
-            CategoryItem(category = category)
+
+
+
+
+        LazyColumn(
+            modifier = modifier,
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        )
+
+
+
+        {
+            item{
+            Text(
+                text = " عدد الفئات : ${categories.size}",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )}
+
+            items(categories) { category ->
+                CategoryItem(category = category)
+            }
         }
     }
-}
 
-@Composable
+
+    @Composable
+
 fun CategoryItem(category: Category) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -97,9 +116,17 @@ fun CategoryItem(category: Category) {
                 .padding(16.dp)
         ) {
             Text(
-                text = "Category Item",
+                text = category.name,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = category.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
