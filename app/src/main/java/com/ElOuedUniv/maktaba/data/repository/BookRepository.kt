@@ -62,7 +62,6 @@ class BookRepository {
      * Remember to include complete information (ISBN, title, nbPages).
      */
     class BookRepository {
-
         private val booksList = mutableListOf(
             Book("9780134685991", "Effective Java", 416),
             Book("9781491950357", "Learning Python", 1648),
