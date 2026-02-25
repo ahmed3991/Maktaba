@@ -14,9 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
 
-/**
- * Main screen displaying the list of books
- */
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookListScreen(
@@ -60,7 +58,6 @@ fun BookListScreen(
         }
     }
 }
-
 /**
  * Composable for displaying a list of books
  */
@@ -68,14 +65,27 @@ fun BookListScreen(
 fun BookList(
     books: List<Book>,
     modifier: Modifier = Modifier
-) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(books) { book ->
-            BookItem(book = book)
+)
+
+{
+    Column {
+
+        Text(
+            text = "Total Books: ${books.size}",
+            modifier = Modifier.padding(16.dp)
+        )
+            Text(
+                text = "Total Pages: ${books.map { it.nbPages }.sum()}",
+                modifier = Modifier.padding(all = 16.dp)
+            )
+        LazyColumn(
+            modifier = modifier,
+            contentPadding = PaddingValues(all = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(books) { book ->
+                BookItem(book = book)
+            }
         }
     }
 }
