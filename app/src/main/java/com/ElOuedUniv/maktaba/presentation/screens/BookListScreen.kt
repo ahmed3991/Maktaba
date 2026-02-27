@@ -17,6 +17,7 @@ import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
 /**
  * Main screen displaying the list of books
  */
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookListScreen(
@@ -24,7 +25,7 @@ fun BookListScreen(
 ) {
     val books by viewModel.books.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
-
+    val totalPages by viewModel.totalPages.collectAsState()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -34,6 +35,7 @@ fun BookListScreen(
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
+
         }
     ) { paddingValues ->
         Box(
@@ -50,11 +52,32 @@ fun BookListScreen(
                     EmptyBooksMessage(
                         modifier = Modifier.align(Alignment.Center)
                     )
+
                 } else {
-                    BookList(
-                        books = books,
-                        modifier = Modifier.fillMaxSize()
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp)
                     )
+                    {
+                        Text(
+                            text = "Total Books: ${books.size}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(
+                            modifier = Modifier.height(12.dp)
+                        )
+                        Text(text = "Total Pages: $totalPages" ,
+                            style = MaterialTheme.typography.titleMedium,
+                            )
+                        BookList(
+                            books = books,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
         }

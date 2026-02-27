@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 /**
  * ViewModel for managing book-related UI state
  * This follows the MVVM pattern where ViewModel acts as a bridge between
@@ -16,6 +18,7 @@ import kotlinx.coroutines.launch
  */
 class BookViewModel(
     private val getBooksUseCase: GetBooksUseCase
+    
 ) : ViewModel() {
 
     // Private mutable state for internal use
@@ -24,9 +27,18 @@ class BookViewModel(
     // Public immutable state for UI observation
     val books: StateFlow<List<Book>> = _books.asStateFlow()
 
+
     // Loading state
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    val totalPages: StateFlow<Int> = _books
+        .map { books -> books.sumOf { it.nbPages } }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
+
 
     init {
         // Load books when ViewModel is created

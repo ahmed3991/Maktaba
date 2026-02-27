@@ -1,6 +1,7 @@
 package com.ElOuedUniv.maktaba.data.repository
 
 import com.ElOuedUniv.maktaba.data.model.Book
+import kotlin.collections.listOf
 
 /**
  * Repository for managing book data
@@ -23,12 +24,21 @@ class BookRepository {
      * )
      */
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+        Book(isbn = "978-013250884", title = "Clean Code", nbPages =464),
+        Book(isbn = "978-0135957059", title = "The Pragmatic Programmer", nbPages =352),
+        Book(isbn = "978-0201633610", title = "Design Patterns", nbPages =416),
+        Book(isbn = "978-0134757599", title = "Refactoring", nbPages =448),
+        Book(isbn = "978-1492078005", title = "Head First Design Patterns", nbPages =672) ,
+        Book(isbn = "978-0262046305", title = "Introduction to Algorithms", nbPages =1312),
+        Book(isbn = "978-0135245125", title = "Android Programmig:The Big Nerd Ranch Guide", nbPages =624),
+        Book(isbn = "978-1617299605", title = "Kotlin in Action", nbPages =560),
+        Book(isbn = "978-0134685991", title = "Effective Java", nbPages =416),
+        Book(isbn = "978-0997316025", title = "Computer Science Distilled ", nbPages =672),
     )
+
+
+
+
 
     /**
      * TODO for Students (TP1 - Exercise 2):
