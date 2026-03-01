@@ -27,7 +27,14 @@ class BookRepository {
         Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
         Book(isbn = "", title = "Design Patterns", nbPages = 0),
         Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0
+
+
+        Book(isbn = "978-0-07-802215-9", title = "Database System Concepts", nbPages = 1376),
+        Book(isbn = "978-0-13-110362-7", title = "Head First Java", nbPages = 720),
+        Book(isbn = "978-1-61-172932-9", title = "Spring In Action", nbPages = 520),
+        Book(isbn = "978-0-13-449416-6", title = "Clean Architecture", nbPages = 432),
+        Book(isbn = "978-0-73-561967-8", title = "Code Complete ", nbPages = 960)
     )
 
     /**
