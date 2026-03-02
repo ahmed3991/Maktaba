@@ -8,6 +8,10 @@ import com.ElOuedUniv.maktaba.data.model.Book
  */
 class BookRepository {
 
+    fun getLongBooks(): List<Book> {
+        // ترجع فقط الكتب التي عدد صفحاتها أكبر من 400
+        return booksList.filter { it.nbPages > 400 }
+    }
     /**
      * TODO for Students (TP1 - Exercise 1):
      * Complete the book information for each book in the list below.
@@ -23,11 +27,21 @@ class BookRepository {
      * )
      */
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+        Book(isbn = "978-0132350884", title = "Clean Code", nbPages = 464),
+        Book(isbn = "978-0135957059", title = "The Pragmatic Programmer", nbPages = 352),
+        Book(isbn = "978-0201633610", title = "Design Patterns", nbPages = 395),
+        Book(isbn = "978-0134757599", title = "Refactoring", nbPages = 448),
+        Book(isbn = "978-1492040033", title = "Head First Design Patterns", nbPages = 672),
+
+        /**
+         * حل التمرين الثاني (TP1 - Exercise 2):
+         * إضافة 5 كتب جديدة متخصصة في علوم الحاسوب.
+         */
+        Book(isbn = "978-0262033848", title = "Introduction to Algorithms", nbPages = 1312),
+        Book(isbn = "978-0131103627", title = "The C Programming Language", nbPages = 272),
+        Book(isbn = "978-0984782857", title = "Cracking the Coding Interview", nbPages = 687),
+        Book(isbn = "978-0134685991", title = "Effective Java", nbPages = 416),
+        Book(isbn = "978-0137909100", title = "Code: The Hidden Language", nbPages = 464)
     )
 
     /**
