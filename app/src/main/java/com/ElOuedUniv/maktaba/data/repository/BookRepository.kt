@@ -23,13 +23,24 @@ class BookRepository {
      * )
      */
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
-    )
+        // Exercise 1: الكتب الخمسة الأولى
+        Book(isbn = "978-0-13-235088-4", title = "Clean Code", nbPages = 464),
+        Book(isbn = "978-0-13-595705-9", title = "The Pragmatic Programmer", nbPages = 352),
+        Book(isbn = "978-0-13-449416-6", title = "Clean Architecture", nbPages = 432),
+        Book(isbn = "978-0-13-475759-9", title = "Refactoring", nbPages = 448),
+        Book(isbn = "978-0-20-161622-4", title = "Design Patterns", nbPages = 395),
 
+        // Exercise 2: إضافة 5 كتب إضافية (الخوارزميات وقواعد البيانات)
+        Book(isbn = "978-0-262-03384-8", title = "Introduction to Algorithms", nbPages = 1312),
+        Book(isbn = "978-0-321-12521-7", title = "Domain-Driven Design", nbPages = 560),
+        Book(
+            isbn = "978-1-491-97336-3",
+            title = "Designing Data-Intensive Applications",
+            nbPages = 616
+        ),
+        Book(isbn = "978-0-13-110362-7", title = "The C Programming Language", nbPages = 272),
+        Book(isbn = "978-0-596-00712-6", title = "Head First Design Patterns", nbPages = 694)
+    )
     /**
      * TODO for Students (TP1 - Exercise 2):
      * Add 5 more books to the list above.
