@@ -69,6 +69,15 @@ fun BookList(
     books: List<Book>,
     modifier: Modifier = Modifier
 ) {
+    /**
+     * the total number of books at the top of the screen.
+     */
+    Text(text = "Total Books: ${books.size}")
+    /**
+     * calculate the total number of pages of all books combined.
+     */
+    val totalPages = books.sumOf { it.nbPages }
+    Text(text = "Total Pages: $totalPages")
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(16.dp),
