@@ -28,6 +28,17 @@ class BookRepository {
         Book(isbn = "", title = "Design Patterns", nbPages = 0),
         Book(isbn = "", title = "Refactoring", nbPages = 0),
         Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+
+                Book("9780262033848", "Introduction to Algorithms", 1312)
+
+    Book("9780131103627", "The C Programming Language", 288)
+
+    Book("9780201633610", "Algorithms", 992)
+
+    Book("9780133970777", "Database System Concepts", 1376)
+
+    Book("9781492078005", "Android Programming: The Big Nerd Ranch Guide", 704)
+
     )
 
     /**
