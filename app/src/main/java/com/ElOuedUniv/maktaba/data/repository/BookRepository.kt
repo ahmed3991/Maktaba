@@ -23,11 +23,16 @@ class BookRepository {
      * )
      */
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+        Book(isbn = "978-0-13-468599-1", title = "Clean Code", nbPages = 464),
+        Book(isbn = "978-0-7-587421-3", title = "The Pragmatic Programmer", nbPages = 524),
+        Book(isbn = "978-1-6-528963-1", title = "Design Patterns", nbPages = 742),
+        Book(isbn = "978-1-15-365842-1", title = "Refactoring", nbPages = 321),
+        Book(isbn = "978-0-13-245786-2", title = "Head First Design Patterns", nbPages = 145),
+        Book(isbn = "978-0-262-03384-8", title = "Introduction to Algorithms", nbPages = 1312),
+        Book(isbn = "978-0-13-468599-1", title = "databases", nbPages = 416),
+        Book(isbn = "978-1-59327-599-0", title = "computer science", nbPages = 472),
+        Book(isbn = "978-1-59327-584-6", title = "Python Crash Course", nbPages = 544),
+        Book(isbn = "978-1-4919-1889-1", title = "introduction to html", nbPages = 672),
     )
 
     /**
