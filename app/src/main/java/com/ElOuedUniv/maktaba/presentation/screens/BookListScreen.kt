@@ -14,7 +14,12 @@ import androidx.compose.ui.unit.dp
 import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
 
-
+/**
+ * Main screen displaying the list of books with bonuses:
+ * - Total Books
+ * - Total Pages
+ * - Books with more than 400 pages
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookListScreen(
@@ -49,50 +54,57 @@ fun BookListScreen(
                         modifier = Modifier.align(Alignment.Center)
                     )
                 } else {
-                    BookList(
-                        books = books,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(16.dp)
+                    ) {
+                        // Bonus 1: Total Books
+                        Text(
+                            text = "Total Books: ${books.size}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        // Bonus 2: Total Pages
+                        Text(
+                            text = "Total Pages: ${viewModel.totalPages}",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+
+                        // Bonus 3: Books > 400 pages
+                        Text(
+                            text = "Books > 400 pages: ${viewModel.longBooks.size}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(bottom = 16.dp)
+                        )
+
+                        // القائمة الأساسية للكتب
+                        BookList(
+                            books = books,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
         }
     }
 }
-/**
- * Composable for displaying a list of books
- */
+
 @Composable
 fun BookList(
     books: List<Book>,
     modifier: Modifier = Modifier
-)
-
-{
-    Column {
-
-        Text(
-            text = "Total Books: ${books.size}",
-            modifier = Modifier.padding(16.dp)
-        )
-            Text(
-                text = "Total Pages: ${books.map { it.nbPages }.sum()}",
-                modifier = Modifier.padding(all = 16.dp)
-            )
-        LazyColumn(
-            modifier = modifier,
-            contentPadding = PaddingValues(all = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(books) { book ->
-                BookItem(book = book)
-            }
+) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(books) { book ->
+            BookItem(book = book)
         }
     }
 }
 
-/**
- * Composable for displaying a single book item
- */
 @Composable
 fun BookItem(book: Book) {
     Card(
@@ -109,10 +121,11 @@ fun BookItem(book: Book) {
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
-            
+
             Spacer(modifier = Modifier.height(8.dp))
+
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier =Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column {
@@ -126,7 +139,7 @@ fun BookItem(book: Book) {
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
-                
+
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "Pages:",
@@ -143,9 +156,6 @@ fun BookItem(book: Book) {
     }
 }
 
-/**
- * Composable for displaying empty state message
- */
 @Composable
 fun EmptyBooksMessage(modifier: Modifier = Modifier) {
     Column(

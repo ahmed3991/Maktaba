@@ -20,12 +20,10 @@ class BookViewModel(
 
     // Private mutable state for internal use
     private val _books = MutableStateFlow<List<Book>>(emptyList())
-    
+
     // Public immutable state for UI observation
     val books: StateFlow<List<Book>> = _books.asStateFlow()
 
-    val totalPages: Int
-        get() = _books.value.sumOf { it.nbPages }
     // Loading state
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -57,4 +55,12 @@ class BookViewModel(
     fun refreshBooks() {
         loadBooks()
     }
+
+    // ===== Bonus 2: Total pages of all books =====
+    val totalPages: Int
+        get() = _books.value.sumOf { it.nbPages }
+
+    // ===== Bonus 3: Books with more than 400 pages =====
+    val longBooks: List<Book>
+        get() = _books.value.filter { it.nbPages > 400 }
 }
