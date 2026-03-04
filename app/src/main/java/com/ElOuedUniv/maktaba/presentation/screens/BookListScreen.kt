@@ -3,6 +3,8 @@ package com.ElOuedUniv.maktaba.presentation.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info // أيقونة بديلة مدعومة دائماً
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -15,15 +17,20 @@ import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
 
 /**
- * Main screen displaying the list of books
+ * Main screen displaying the list of books with Statistics and Filtering
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookListScreen(
     viewModel: BookViewModel
 ) {
+    // مراقبة القائمة، حالة التحميل، والمجموع من الـ ViewModel
     val books by viewModel.books.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    val totalPages by viewModel.totalPages.collectAsState()
+
+    // مراقبة حالة زر التصفية (Bonus 3)
+    val isFilterActive by viewModel.isFilterActive.collectAsState()
 
     Scaffold(
         topBar = {
@@ -46,15 +53,52 @@ fun BookListScreen(
                     modifier = Modifier.align(Alignment.Center)
                 )
             } else {
-                if (books.isEmpty()) {
-                    EmptyBooksMessage(
-                        modifier = Modifier.align(Alignment.Center)
+                Column(modifier = Modifier.fillMaxSize()) {
+
+                    // --- قسم الإحصائيات (Bonus 1 & 2) ---
+                    LibrarySummaryCard(
+                        totalBooks = books.size,
+                        totalPages = totalPages
                     )
-                } else {
-                    BookList(
-                        books = books,
-                        modifier = Modifier.fillMaxSize()
-                    )
+
+                    // --- زر التصفية (Bonus 3) ---
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        FilterChip(
+                            selected = isFilterActive,
+                            onClick = { viewModel.toggleFilter() },
+                            label = { Text("Long Books (> 400 pages)") },
+                            leadingIcon = if (isFilterActive) {
+                                {
+                                    Icon(
+                                        imageVector = Icons.Default.Info,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(FilterChipDefaults.IconSize)
+                                    )
+                                }
+                            } else null,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        )
+                    }
+
+                    if (books.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            EmptyBooksMessage()
+                        }
+                    } else {
+                        // قائمة الكتب (تتأثر تلقائياً بالفلتر)
+                        BookList(
+                            books = books,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
         }
@@ -62,7 +106,53 @@ fun BookListScreen(
 }
 
 /**
- * Composable for displaying a list of books
+ * بطاقة تعرض ملخص المكتبة
+ */
+@Composable
+fun LibrarySummaryCard(totalBooks: Int, totalPages: Int) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(text = "Total Books", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    text = "$totalBooks",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            VerticalDivider(modifier = Modifier.height(40.dp), thickness = 1.dp)
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(text = "Total Pages", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    text = "$totalPages",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    }
+}
+
+/**
+ * عرض قائمة الكتب
  */
 @Composable
 fun BookList(
@@ -71,7 +161,7 @@ fun BookList(
 ) {
     LazyColumn(
         modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(books) { book ->
@@ -81,7 +171,7 @@ fun BookList(
 }
 
 /**
- * Composable for displaying a single book item
+ * عرض تفاصيل كتاب واحد
  */
 @Composable
 fun BookItem(book: Book) {
@@ -99,9 +189,9 @@ fun BookItem(book: Book) {
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
-            
+
             Spacer(modifier = Modifier.height(8.dp))
-            
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -117,7 +207,7 @@ fun BookItem(book: Book) {
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
-                
+
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "Pages:",
@@ -135,7 +225,7 @@ fun BookItem(book: Book) {
 }
 
 /**
- * Composable for displaying empty state message
+ * رسالة في حالة عدم وجود كتب
  */
 @Composable
 fun EmptyBooksMessage(modifier: Modifier = Modifier) {
@@ -143,20 +233,11 @@ fun EmptyBooksMessage(modifier: Modifier = Modifier) {
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "📚",
-            style = MaterialTheme.typography.displayLarge
-        )
+        Text(text = "📚", style = MaterialTheme.typography.displayLarge)
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "No books in your library",
+            text = "No books matching your filter",
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Complete the TODO exercises in BookRepository.kt",
-            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
