@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources></resources>#include <stdio.h>
+#include <stdlib.h>
+    #include <pthread.h>
+
+    #define NUM_THREADS 5
+
+    // Fonction exécutée par chaque thread
+    void* thread_function(void* thread_id) {
+    long id = (long)thread_id;
+    printf("Thread %ld : Bonjour depuis le thread avec l'ID %lu\n", id, pthread_self());
+    return NULL;
+    }
+
+    int main() {
+    pthread_t threads[NUM_THREADS];
+    int rc;
+    long t;
+
+    printf("Programme principal : Création de %d threads...\n", NUM_THREADS);
+
+    for (t = 0;

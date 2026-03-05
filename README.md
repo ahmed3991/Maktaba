@@ -1,4 +1,40 @@
-# 📚 Maktaba - Library Management System
+# 📚 Maktaba - Library Managemen#include <stdio.h>
+#include <stdlib.h>
+#include <pthread.h>
+
+#define NUM_THREADS 5
+
+// Fonction exécutée par chaque thread
+void* thread_function(void* thread_id) {
+long id = (long)thread_id;
+printf("Thread %ld : Bonjour depuis le thread avec l'ID %lu\n", id, pthread_self());
+return NULL;
+}
+
+int main() {
+pthread_t threads[NUM_THREADS];
+int rc;
+long t;
+
+    printf("Programme principal : Création de %d threads...\n", NUM_THREADS);
+
+    for (t = 0; t < NUM_THREADS; t++) {
+        printf("Création du thread %ld\n", t);
+        rc = pthread_create(&threads[t], NULL, thread_function, (void*)t);
+        if (rc) {
+            fprintf(stderr, "Erreur de création du thread : %d\n", rc);
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    // Attendre que tous les threads se terminent
+    for (t = 0; t < NUM_THREADS; t++) {
+        pthread_join(threads[t], NULL);
+    }
+
+    printf("Programme principal : Tous les threads sont terminés.\n");
+    return 0;
+}t System
 
 [![Android](https://img.shields.io/badge/Platform-Android-green.svg)](https://developer.android.com/)
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin-blue.svg)](https://kotlinlang.org/)
@@ -297,8 +333,7 @@ implementation("io.coil-kt:coil-compose")
 
 ## 📄 License
 
-This project is an educational project for **El Oued University** and is intended for academic purposes only.
-
+This project is an educational project for **El Oued University** and is intended for academic purposes only
 ---
 
 ## 📧 Contact
