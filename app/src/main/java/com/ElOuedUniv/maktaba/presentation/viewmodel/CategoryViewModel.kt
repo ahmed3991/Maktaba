@@ -1,0 +1,40 @@
+package com.ElOuedUniv.maktaba.presentation.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ElOuedUniv.maktaba.data.model.Category
+import com.ElOuedUniv.maktaba.domain.usecase.GetCategoriesUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+class CategoryViewModel(
+    private val getCategoriesUseCase: GetCategoriesUseCase
+) : ViewModel() {
+
+
+    private val _categories = MutableStateFlow(emptyList<Category>())
+    val categories: StateFlow<List<Category>> = _categories
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading
+
+    init {
+        loadCategories()
+    }
+
+    private fun loadCategories() {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                val categoryList = getCategoriesUseCase()
+                _categories.value = categoryList
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+    fun getCategoryById(id: String): Category? {
+        return categories.value.find { it.id == id }
+    }
+}
