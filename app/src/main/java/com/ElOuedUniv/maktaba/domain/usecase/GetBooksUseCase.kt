@@ -18,6 +18,7 @@ class GetBooksUseCase(
      * @return List of all books from the repository
      */
     operator fun invoke(): List<Book> {
-        return bookRepository.getAllBooks()
+        return bookRepository.getLongBooks()
+
     }
 }

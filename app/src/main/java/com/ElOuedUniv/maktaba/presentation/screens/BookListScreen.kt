@@ -1,19 +1,15 @@
 package com.ElOuedUniv.maktaba.presentation.screens
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
-
 /**
  * Main screen displaying the list of books
  */
@@ -53,6 +49,7 @@ fun BookListScreen(
                 } else {
                     BookList(
                         books = books,
+                        viewModel= viewModel,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -61,24 +58,39 @@ fun BookListScreen(
     }
 }
 
-/**
- * Composable for displaying a list of books
- */
+
 @Composable
 fun BookList(
     books: List<Book>,
+    viewModel:BookViewModel,
     modifier: Modifier = Modifier
+
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(books) { book ->
-            BookItem(book = book)
+    Column(modifier = modifier) {
+        // الـ Bonus: نص يظهر عدد الكتب
+        Text(
+            text = "Total Books: ${books.size}",
+            style = MaterialTheme.typography.titleLarge, // استخدمنا titleLarge بدلاً من h6 للـ Material3
+            modifier = Modifier.padding(16.dp)
+        )
+        Text(
+            text = "Total Pages: ${viewModel.totalPages}",
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
+        )
+
+        LazyColumn(
+            contentPadding = PaddingValues(all = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(books) { book ->
+                BookItem(book = book)
+            }
         }
     }
 }
+
+
 
 /**
  * Composable for displaying a single book item
