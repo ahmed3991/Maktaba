@@ -23,11 +23,17 @@ class BookRepository {
      * )
      */
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+        Book(isbn = "978-0-13-235088-4", title = "Clean Code", nbPages = 464),
+        Book(isbn = "978-0-13-595705-9", title = "The Pragmatic Programmer", nbPages = 352),
+        Book(isbn = "978-0-201-63361-0", title = "Design Patterns", nbPages = 395),
+        Book(isbn = "978-0-13-475759-9", title = "Refactoring", nbPages = 448),
+        Book(isbn = "978-0-596-00712-6", title = "Head First Design Patterns", nbPages = 694),
+
+        Book(isbn = "978-1-491-94728-6", title = "Kotlin in Action", nbPages = 360),
+        Book(isbn = "978-1-617-29254-5", title = "Spring in Action", nbPages = 520),
+        Book(isbn = "978-0-321-35668-0", title = "Effective Java", nbPages = 416),
+        Book(isbn = "978-1-491-92424-9", title = "Learning Python", nbPages = 1648),
+        Book(isbn = "978-1-593-27392-6", title = "Android Programming", nbPages = 656)
     )
 
     /**
@@ -57,5 +63,16 @@ class BookRepository {
      */
     fun getBookByIsbn(isbn: String): Book? {
         return booksList.find { it.isbn == isbn }
+    }
+    fun searchBooksByTitle(title: String): List<Book> {
+        return booksList.filter {
+            it.title.contains(title, ignoreCase = true)
+        }
+    }
+    fun getBooksCount(): Int {
+        return booksList.size
+    }
+    fun getTotalPages(): Int {
+        return booksList.sumOf { it.nbPages }
     }
 }
