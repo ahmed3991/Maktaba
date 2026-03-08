@@ -9,38 +9,26 @@ import com.ElOuedUniv.maktaba.data.model.Book
 class BookRepository {
 
     /**
-     * TODO for Students (TP1 - Exercise 1):
-     * Complete the book information for each book in the list below.
-     * Add the following information for each book:
-     * - isbn: Use a valid ISBN-13 format (e.g., "978-3-16-148410-0")
-     * - nbPages: Add the actual number of pages
-     *
-     * Example:
-     * Book(
-     *     isbn = "978-0-13-468599-1",
-     *     title = "Clean Code",
-     *     nbPages = 464
-     * )
+     * List of books
      */
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+        Book("978-0-13-235088-4", "Clean Code", 464),
+        Book("978-0-201-61622-4", "The Pragmatic Programmer", 352),
+        Book("978-0-13-110362-7", "The C Programming Language", 272),
+        Book("978-0-596-52068-7", "Head First Design Patterns", 694),
+        Book("978-1-61372-002-0", "Kotlin in Action", 360),
+        Book("978-0-262-03384-8", "Introduction to Algorithms", 1312),
+        Book("978-0-13-468599-1", "Effective Java", 416),
+        Book("978-0-596-00027-1", "Learning SQL", 338),
+        Book("978-1-491-94600-8", "Android Programming: The Big Nerd Ranch Guide", 624),
+        Book("978-1-59327-584-6", "Automate the Boring Stuff with Python", 592),
+        // الكتب الجديدة التي أضفتها
+        Book("978-1-4842219633", "Pro Android with Kotlin", 680),
+        Book("978-1-491-94756-2", "Android Apprentice", 420),
+        Book("978-1-4842205930", "Mastering Kotlin", 550),
+        Book("978-1-491-94664-0", "Functional Programming in Kotlin", 360),
+        Book("978-1-491-98577-0", "Kotlin Programming: The Big Nerd Ranch Guide", 390)
     )
-
-    /**
-     * TODO for Students (TP1 - Exercise 2):
-     * Add 5 more books to the list above.
-     * Choose books related to Computer Science, Programming, or any topic you like.
-     * Remember to include complete information (ISBN, title, nbPages).
-     *
-     * Tip: You can find ISBN numbers for books on:
-     * - Google Books
-     * - Amazon
-     * - GoodReads
-     */
 
     /**
      * Get all books from the repository
