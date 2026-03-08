@@ -23,11 +23,18 @@ class BookRepository {
      * )
      */
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+        Book(isbn = "978-7837-7383", title = "Clean Code", nbPages = 436),
+        Book(isbn = "978-73837-3883", title = "The Pragmatic Programmer", nbPages = 578),
+        Book(isbn = "978-37827-3836", title = "Design Patterns", nbPages = 655),
+        Book(isbn = "978-363423-7663", title = "Refactoring", nbPages = 564),
+        Book(isbn = "978-76366-73565", title = "Head First Design Patterns", nbPages = 756),
+
+        Book(isbn = "97822126796872212679688", title = "Développer une application Android", nbPages = 1312),
+        Book(isbn = "9781074524982، 1074524985", title = "The Basics of Programming in Kotlin", nbPages = 432),
+        Book(isbn = "9781074524982، 1074524985", title = "Android Programming", nbPages = 832),
+        Book(isbn = "9781951442385، 1951442385", title = "Developing Android Apps with Jetpack Compose, Android Studio, and kotlin", nbPages = 960),
+        Book(isbn = "9781789800883، 1789800889", title = "Android Programming with Kotlin for Beginners", nbPages = 256)
+
     )
 
     /**
