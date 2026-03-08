@@ -20,17 +20,59 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        
-        // Manual Dependency Injection (Simple approach for learning)
-        // In a real app, you would use Hilt or Koin for DI
-        val bookRepository = BookRepository()
-        val getBooksUseCase = GetBooksUseCase(bookRepository)
-        val bookViewModel = BookViewModel(getBooksUseCase)
-        
+
+
+        val repository = BookRepository()
+        val books = repository.getAllBooks()
+
         setContent {
             MaktabaTheme {
-                BookListScreen(viewModel = bookViewModel)
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    BookListScreen(
+                        books = books,
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
             }
+        }
+    }
+}
+
+@Composable
+fun BookListScreen(books: List<Book>, modifier: Modifier = Modifier) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(books) { book ->
+            BookCard(book = book)
+        }
+    }
+}
+
+@Composable
+fun BookCard(book: Book) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Text(
+                text = "📚 ${book.title}",
+                style = MaterialTheme.typography.titleLarge
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "ISBN: ${book.isbn}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = "Page ${book.nbPages}",
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }
