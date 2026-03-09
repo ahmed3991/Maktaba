@@ -1,27 +1,17 @@
 package com.ElOuedUniv.maktaba.presentation.viewmodel
 
-import com.ElOuedUniv.maktaba.data.model.Book
-import com.ElOuedUniv.maktaba.domain.usecase.GetBooksUseCase
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import com.ElOuedUniv.maktaba.data.model.Book
+import com.ElOuedUniv.maktaba.data.repository.BookRepository
+import com.ElOuedUniv.maktaba.data.repository.BookRepositoryImpl
 
-class BookViewModel(
-    private val getBooksUseCase: GetBooksUseCase
-) : ViewModel() {
+class BookViewModel : ViewModel() {
 
-    private val _books = MutableStateFlow<List<Book>>(emptyList())
-    val books: StateFlow<List<Book>> = _books
+    // ربط المستودع
+    private val repository: BookRepository = BookRepositoryImpl()
 
-    init {
-        loadBooks()
-    }
-
-    private fun loadBooks() {
-        _books.value = getBooksUseCase.invoke()
-    }
-
-    fun getTotalPages(): Int {
-        return books.value.sumOf { it.nbPages }
+    // دالة لإرجاع الكتب
+    fun getBooks(): List<Book> {
+        return repository.getAllBooks()
     }
 }

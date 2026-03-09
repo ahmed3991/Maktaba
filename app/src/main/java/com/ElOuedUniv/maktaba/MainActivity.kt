@@ -3,21 +3,15 @@ package com.ElOuedUniv.maktaba
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import com.ElOuedUniv.maktaba.data.repository.BookRepository
-import com.ElOuedUniv.maktaba.domain.usecase.GetBooksUseCase
-import com.ElOuedUniv.maktaba.presentation.screens.BookListScreen
+import com.ElOuedUniv.maktaba.presentation.view.MainScreen
 import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        val repository = BookRepository()
-        val useCase = GetBooksUseCase(repository)
-        val viewModel = BookViewModel(useCase)
-
+        val bookViewModel = BookViewModel() // تهيئة ViewModel
         setContent {
-            BookListScreen(viewModel)
+            MainScreen(bookViewModel = bookViewModel)
         }
     }
 }
