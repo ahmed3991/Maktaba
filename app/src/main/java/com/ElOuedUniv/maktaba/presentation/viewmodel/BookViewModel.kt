@@ -20,7 +20,7 @@ class BookViewModel(
 
     // Private mutable state for internal use
     private val _books = MutableStateFlow<List<Book>>(emptyList())
-    
+
     // Public immutable state for UI observation
     val books: StateFlow<List<Book>> = _books.asStateFlow()
 
@@ -46,6 +46,13 @@ class BookViewModel(
                 _isLoading.value = false
             }
         }
+    }
+
+    /**
+     * Calculate total number of pages for all books
+     */
+    fun getTotalPages(): Int {
+        return books.value.sumOf { it.nbPages }
     }
 
     /**
