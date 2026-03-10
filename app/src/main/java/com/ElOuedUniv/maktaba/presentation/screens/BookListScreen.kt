@@ -15,7 +15,10 @@ import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
 
 /**
- * Main screen displaying the list of books
+ * Main screen displaying the list of books with bonuses:
+ * - Total Books
+ * - Total Pages
+ * - Books with more than 400 pages
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,19 +54,30 @@ fun BookListScreen(
                         modifier = Modifier.align(Alignment.Center)
                     )
                 } else {
-                    BookList(
-                        books = books,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(2.dp)
+                    ) {
+                        Text(
+                            text = "Total Books: ${books.size}",
+                        )
+                        Text(
+                            text = "Total Pages: ${viewModel.totalPages}",
+                        )
+                        Text(
+                            text = "Books > 400 pages: ${viewModel.longBooks.size}",
+                        )
+                        // القائمة الأساسية للكتب
+                        BookList(
+                            books = books,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-/**
- * Composable for displaying a list of books
- */
 @Composable
 fun BookList(
     books: List<Book>,
@@ -80,9 +94,6 @@ fun BookList(
     }
 }
 
-/**
- * Composable for displaying a single book item
- */
 @Composable
 fun BookItem(book: Book) {
     Card(
@@ -99,9 +110,9 @@ fun BookItem(book: Book) {
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
-            
+
             Spacer(modifier = Modifier.height(8.dp))
-            
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -114,10 +125,10 @@ fun BookItem(book: Book) {
                     )
                     Text(
                         text = if (book.isbn.isEmpty()) "Not set" else book.isbn,
-                        style = MaterialTheme.typography.bodyMedium
+                        style =MaterialTheme.typography.bodyMedium
                     )
                 }
-                
+
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "Pages:",
@@ -134,9 +145,6 @@ fun BookItem(book: Book) {
     }
 }
 
-/**
- * Composable for displaying empty state message
- */
 @Composable
 fun EmptyBooksMessage(modifier: Modifier = Modifier) {
     Column(
@@ -161,3 +169,5 @@ fun EmptyBooksMessage(modifier: Modifier = Modifier) {
         )
     }
 }
+
+
