@@ -1,5 +1,5 @@
 package com.ElOuedUniv.maktaba.presentation.viewmodel
-
+import com.ElOuedUniv.maktaba.domain.usecase.GetCategoriesUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ElOuedUniv.maktaba.data.model.Category
@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class CategoryViewModel : ViewModel() {
+class CategoryViewModel(
+    private val getCategoriesUseCase: GetCategoriesUseCase
+) : ViewModel() {
 
     private val _categories = MutableStateFlow<List<Category>>(emptyList())
     val categories: StateFlow<List<Category>> = _categories.asStateFlow()
@@ -29,13 +31,17 @@ class CategoryViewModel : ViewModel() {
                 // _categories.value = categoryList
                 
                 // Dummy data for demonstration
-                _categories.value = emptyList()
+                val categoryList = getCategoriesUseCase()
+                _categories.value = categoryList
             } finally {
                 _isLoading.value = false
             }
         }
     }
-
+    // Bonus 2: البحث عن Category بالـ ID
+    fun getCategoryById(id: String): Category? {
+        return categories.value.find { it.id == id }
+    }
     fun refreshCategories() {
         loadCategories()
     }
