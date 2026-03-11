@@ -6,18 +6,16 @@ import com.ElOuedUniv.maktaba.data.repository.BookRepository
 /**
  * Use Case for getting books
  * This follows the Clean Architecture principle of separating business logic
- *
- * Use Cases contain the business logic of the application and are independent
- * of the UI and data sources.
  */
 class GetBooksUseCase(
     private val bookRepository: BookRepository
 ) {
     /**
-     * Execute the use case to get all books
-     * @return List of all books from the repository
+     * Exercise 4.3: Added logic to filter only books with more than 300 pages
+     * * @return List of books from the repository
      */
     operator fun invoke(): List<Book> {
-        return bookRepository.getAllBooks()
+        // نأتي بكل الكتب من الـ Repository ثم نطبق فلترة (Business Logic)
+        return bookRepository.getAllBooks().filter { it.nbPages > 300 }
     }
 }
