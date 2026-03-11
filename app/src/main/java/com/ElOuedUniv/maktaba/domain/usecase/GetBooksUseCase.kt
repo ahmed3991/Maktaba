@@ -11,13 +11,11 @@ import com.ElOuedUniv.maktaba.data.repository.BookRepository
  * of the UI and data sources.
  */
 class GetBooksUseCase(
-    private val bookRepository: BookRepository
+    private val repository: BookRepository
 ) {
-    /**
-     * Execute the use case to get all books
-     * @return List of all books from the repository
-     */
+
     operator fun invoke(): List<Book> {
-        return bookRepository.getAllBooks()
+        return repository.getAllBooks()
+            .filter { it.nbPages > 300 }
     }
 }
