@@ -32,7 +32,7 @@ class BookRepository {
     Book(isbn = "978-1-491-94715-0", title = "Android Programming: The Big Nerd Ranch Guide", nbPages = 912),
     Book(isbn = "978-0-596-52068-7", title = "Kotlin in Action", nbPages = 360),
     Book(isbn = "978-0-13-449416-6", title = "Effective Java", nbPages = 416),
-    Book(isbn = "978-1-59327-992-9", title = "Computer Science Distilled", nbPages =176)
+    Book(isbn = "978-1-59327-992-9", title = "Computer Science Distilled ", nbPages =176)
     )
 
     /**
