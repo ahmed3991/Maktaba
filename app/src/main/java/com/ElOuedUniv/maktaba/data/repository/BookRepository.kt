@@ -1,61 +1,23 @@
 package com.ElOuedUniv.maktaba.data.repository
 
 import com.ElOuedUniv.maktaba.data.model.Book
-
-/**
- * Repository for managing book data
- * This follows the Repository pattern to abstract data sources
- */
-class BookRepository {
-
-    /**
-     * TODO for Students (TP1 - Exercise 1):
-     * Complete the book information for each book in the list below.
-     * Add the following information for each book:
-     * - isbn: Use a valid ISBN-13 format (e.g., "978-3-16-148410-0")
-     * - nbPages: Add the actual number of pages
-     *
-     * Example:
-     * Book(
-     *     isbn = "978-0-13-468599-1",
-     *     title = "Clean Code",
-     *     nbPages = 464
-     * )
-     */
+open class BookRepository {
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+        Book(isbn = "978-0132350884", title = "Clean Code", nbPages = 464),
+    Book(isbn = "978-0135957059", title = "The Pragmatic Programmer", nbPages = 352),
+    Book(isbn = "978-0201633610", title = "Design Patterns", nbPages = 395),
+    Book(isbn = "978-0134757599", title = "Refactoring", nbPages = 448),
+    Book(isbn = "978-1492078005", title = "Head First Design Patterns", nbPages = 672),
+    Book(isbn = "978-02625108", title = "Structure and Interpretation of Computer Programs", nbPages =657 ),
+    Book(isbn = "978-07356196", title = "Code Complete: A Practical Handbook of Software Construction", nbPages =960 ),
+    Book(isbn = "978-0262046305", title = "Introduction to Algorithms (4th edition)", nbPages = 1312),
+    Book(isbn = "978-0078022159", title = "Database System Concepts", nbPages = 1376),
+    Book(isbn = "978-01359745", title = "Android Programming: The Big Nerd Ranch Guide (4th Edition)", nbPages =714 )
     )
-
-    /**
-     * TODO for Students (TP1 - Exercise 2):
-     * Add 5 more books to the list above.
-     * Choose books related to Computer Science, Programming, or any topic you like.
-     * Remember to include complete information (ISBN, title, nbPages).
-     *
-     * Tip: You can find ISBN numbers for books on:
-     * - Google Books
-     * - Amazon
-     * - GoodReads
-     */
-
-    /**
-     * Get all books from the repository
-     * @return List of all books
-     */
-    fun getAllBooks(): List<Book> {
+    open fun getAllBooks(): List<Book> {
         return booksList
     }
-
-    /**
-     * Get a book by ISBN
-     * @param isbn The ISBN of the book to find
-     * @return The book if found, null otherwise
-     */
-    fun getBookByIsbn(isbn: String): Book? {
+    open fun getBookByIsbn(isbn: String): Book? {
         return booksList.find { it.isbn == isbn }
     }
 }
