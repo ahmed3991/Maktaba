@@ -8,4 +8,3 @@ interface BookRepository {
     
     fun getBookByIsbn(isbn: String): Book?
 }
-
