@@ -23,12 +23,23 @@ class BookRepository {
      * )
      */
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+
+        Book("978-0-13-235088-4","Clean Code",464),
+        Book("978-0-201-61622-4","The Pragmatic Programmer",352),
+        Book("978-0-596-52068-7","Head First Design Patterns",694),
+        Book("978-0-321-35668-0","Effective Java",416),
+        Book("978-0-13-449416-6","Clean Architecture",432),
+
+
+        Book("978-0-262-03384-8","Introduction to Algorithms",1312),
+        Book("978-0-13-110362-7","The C Programming Language",288),
+        Book("978-0-07-352340-8","Database System Concepts",1376),
+        Book("978-1-491-92428-9","Learning Kotlin",350),
+        Book("978-1-118-06615-4","Android Programming",832)
+
     )
+
+
 
     /**
      * TODO for Students (TP1 - Exercise 2):
