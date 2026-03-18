@@ -1,8 +1,9 @@
 package com.ElOuedUniv.maktaba.domain.usecase
 
-import com.ElOuedUniv.maktaba.data.model.Book
-import com.ElOuedUniv.maktaba.data.repository.BookRepository
+import com.ElOuedUniv.maktaba.data.model.Category
+import com.ElOuedUniv.maktaba.data.repository.CategoryRepository
 
+<<<<<<< Updated upstream
 /**
  * Use Case for getting books
  * This follows the Clean Architecture principle of separating business logic
@@ -21,3 +22,12 @@ class GetBooksUseCase(
         return bookRepository.getAllBooks()
     }
 }
+=======
+class GetCategoriesUseCase(
+    private val categoryRepository:
+     CategoryRepository
+) {
+    operator fun invoke():
+     List<Category> = categoryRepository.getAllCategories()
+}
+>>>>>>> Stashed changes

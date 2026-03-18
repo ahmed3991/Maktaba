@@ -41,6 +41,7 @@ fun BookListScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+<<<<<<< Updated upstream:app/src/main/java/com/ElOuedUniv/maktaba/presentation/screens/BookListScreen.kt
             if (isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center)
@@ -53,6 +54,22 @@ fun BookListScreen(
                 } else {
                     BookList(
                         books = books,
+=======
+            when {
+                isLoading -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+                categories.isEmpty() -> {
+                    EmptyCategoriesMessage(
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+                else -> {
+                    CategoryList(
+                        categories = categories,
+>>>>>>> Stashed changes:app/src/main/java/com/ElOuedUniv/maktaba/presentation/view/CategoryListView.kt
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -95,6 +112,7 @@ fun BookItem(book: Book) {
                 .padding(16.dp)
         ) {
             Text(
+<<<<<<< Updated upstream:app/src/main/java/com/ElOuedUniv/maktaba/presentation/screens/BookListScreen.kt
                 text = book.title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
@@ -130,6 +148,20 @@ fun BookItem(book: Book) {
                     )
                 }
             }
+=======
+                text = category.name,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = category.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+>>>>>>> Stashed changes:app/src/main/java/com/ElOuedUniv/maktaba/presentation/view/CategoryListView.kt
         }
     }
 }
