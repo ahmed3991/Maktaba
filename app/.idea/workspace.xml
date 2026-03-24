@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="NONE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="4e3dfd2e-7c99-497a-918d-f949c8684310" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/../TPs/TP3.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/MaktabaApp.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/data/di/DataModule.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/domain/di/DomainModule.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/domain/usecase/AddBookUseCase.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/book/AddBookDialog.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/book/BookUiAction.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/book/BookUiEvent.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/book/BookUiState.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/book/BookViewModel.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/category/CategoryUiAction.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/category/CategoryUiEvent.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/category/CategoryUiState.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../Maktaba-main/Maktaba-main/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../Maktaba-main/Maktaba-main/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../Maktaba-main/Maktaba-main/app/src/main/java/com/ElOuedUniv/maktaba/data/repository/BookRepository.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../Maktaba-main/Maktaba-main/app/src/main/java/com/ElOuedUniv/maktaba/data/repository/BookRepository.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../Maktaba-main/Maktaba-main/app/src/main/java/com/ElOuedUniv/maktaba/presentation/viewmodel/BookViewModel.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../Maktaba-main/Maktaba-main/app/src/main/java/com/ElOuedUniv/maktaba/presentation/viewmodel/BookViewModel.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/AndroidManifest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/MainActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/MainActivity.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/data/model/Category.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/data/model/Category.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/data/repository/BookRepository.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/data/repository/BookRepository.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/data/repository/BookRepositoryImpl.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/data/repository/BookRepositoryImpl.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/data/repository/CategoryRepository.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/data/repository/CategoryRepository.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/data/repository/CategoryRepositoryImpl.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/data/repository/CategoryRepositoryImpl.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/domain/usecase/GetBooksUseCase.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/domain/usecase/GetBooksUseCase.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/domain/usecase/GetCategoriesUseCase.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/domain/usecase/GetCategoriesUseCase.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/view/BookListView.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/book/BookListView.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/view/CategoryListView.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/category/CategoryListView.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/viewmodel/BookViewModel.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/viewmodel/CategoryViewModel.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ElOuedUniv/maktaba/presentation/category/CategoryViewModel.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/../build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../gradle/libs.versions.toml" beforeDir="false" afterPath="$PROJECT_DIR$/../gradle/libs.versions.toml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 8
+}]]></component>
+  <component name="ProjectId" id="3BLOkPrtpLW8GKNbcyAK0L0qxU6" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "android.gradle.sync.needed": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "git-widget-placeholder": "Merging Tp03",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/سلمان تيليكوم/Desktop/Maktaba/app"
+  }
+}]]></component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="4e3dfd2e-7c99-497a-918d-f949c8684310" name="Changes" comment="" />
+      <created>1774265027067</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1774265027067</updated>
+    </task>
+    <servers />
+  </component>
+</project>
