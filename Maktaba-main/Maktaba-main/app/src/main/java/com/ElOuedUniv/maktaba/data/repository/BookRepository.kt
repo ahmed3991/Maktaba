@@ -9,20 +9,9 @@ import com.ElOuedUniv.maktaba.data.model.Book
 open class BookRepository {
 
     /**
-     * TODO for Students (TP1 - Exercise 1):
-     * Complete the book information for each book in the list below.
-     * Add the following information for each book:
-     * - isbn: Use a valid ISBN-13 format (e.g., "978-3-16-148410-0")
-     * - nbPages: Add the actual number of pages
-     *
-     * Example:
-     * Book(
-     *     isbn = "978-0-13-468599-1",
-     *     title = "Clean Code",
-     *     nbPages = 464
-     * )
+     * The list of books is now a MutableList so we can add new books.
      */
-    private val booksList = listOf(
+    private val booksList = mutableListOf(
         Book(isbn = "978-0-13-468599-1", title = "Clean Code", nbPages = 464),
         Book(isbn = "978-0201616224", title = "The Pragmatic Programmer", nbPages = 352),
         Book(isbn = "978-0201633610", title = "Design Patterns", nbPages = 416),
@@ -33,30 +22,14 @@ open class BookRepository {
         Book(isbn = "978-1098166304", title = "AI Engineering", nbPages = 532),
         Book(isbn = "978-0134494166", title = "Clean Architecture: A Guid", nbPages = 432),
         Book(isbn = "978-1098107963", title = "Designing Machine Learning Systems", nbPages = 386)
-
-
-
-
     )
-
-    /**
-     * TODO for Students (TP1 - Exercise 2):
-     * Add 5 more books to the list above.
-     * Choose books related to Computer Science, Programming, or any topic you like.
-     * Remember to include complete information (ISBN, title, nbPages).
-     *
-     * Tip: You can find ISBN numbers for books on:
-     * - Google Books
-     * - Amazon
-     * - GoodReads
-     */
 
     /**
      * Get all books from the repository
      * @return List of all books
      */
     open fun getAllBooks(): List<Book> {
-        return booksList
+        return booksList.toList() // Return a read-only copy
     }
 
     /**
@@ -64,7 +37,15 @@ open class BookRepository {
      * @param isbn The ISBN of the book to find
      * @return The book if found, null otherwise
      */
-    open fun   getBookByIsbn(isbn: String): Book? {
+    open fun getBookByIsbn(isbn: String): Book? {
         return booksList.find { it.isbn == isbn }
+    }
+
+    /**
+     * Add a new book to the repository
+     * @param book The book to add
+     */
+    open fun addBook(book: Book) {
+        booksList.add(book)
     }
 }
