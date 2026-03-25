@@ -3,56 +3,92 @@ package com.ElOuedUniv.maktaba.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ElOuedUniv.maktaba.data.model.Book
+import com.ElOuedUniv.maktaba.domain.usecase.AddBookUseCase
 import com.ElOuedUniv.maktaba.domain.usecase.GetBooksUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * ViewModel for managing book-related UI state
- * This follows the MVVM pattern where ViewModel acts as a bridge between
- * the UI and the business logic (Use Cases)
- */
-class BookViewModel(
-    private val getBooksUseCase: GetBooksUseCase
+@HiltViewModel
+class BookViewModel @Inject constructor(
+    private val getBooksUseCase: GetBooksUseCase,
+    private val addBookUseCase: AddBookUseCase
 ) : ViewModel() {
 
-    // Private mutable state for internal use
-    private val _books = MutableStateFlow<List<Book>>(emptyList())
-    
-    // Public immutable state for UI observation
-    val books: StateFlow<List<Book>> = _books.asStateFlow()
+    private val _uiState = MutableStateFlow(BookUiState())
+    val uiState = _uiState.asStateFlow()
 
-    // Loading state
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    private val _uiEvent = MutableSharedFlow<BookUiEvent>()
+    val uiEvent = _uiEvent.asSharedFlow()
 
     init {
-        // Load books when ViewModel is created
         loadBooks()
     }
 
-    /**
-     * Load all books from the use case
-     */
     private fun loadBooks() {
         viewModelScope.launch {
-            _isLoading.value = true
-            try {
-                val bookList = getBooksUseCase()
-                _books.value = bookList
-            } finally {
-                _isLoading.value = false
+            _uiState.update { it.copy(isLoading = true) }
+            getBooksUseCase().collectLatest { books ->
+                _uiState.update {
+                    it.copy(
+                        books = books,
+                        isLoading = false
+                    )
+                }
             }
         }
     }
 
-    /**
-     * Refresh the books list
-     * Can be called from UI to reload data
-     */
-    fun refreshBooks() {
-        loadBooks()
+    fun onAction(action: BookUiAction) {
+        when (action) {
+            BookUiAction.OnAddBookClick -> {
+                _uiState.update { it.copy(isAddingBook = true) }
+            }
+
+            BookUiAction.OnDismissAddBook -> {
+                _uiState.update { it.copy(isAddingBook = false) }
+            }
+
+            is BookUiAction.OnAddBookConfirm -> {
+                addBook(
+                    isbn = action.isbn,
+                    title = action.title,
+                    pages = action.pages
+                )
+            }
+        }
+    }
+
+    private fun addBook(isbn: String, title: String, pages: String) {
+        val nbPages = pages.toIntOrNull()
+
+        if (isbn.isBlank() || title.isBlank() || nbPages == null) {
+            viewModelScope.launch {
+                _uiEvent.emit(BookUiEvent.ShowToast("Please fill all fields correctly"))
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            addBookUseCase(
+                Book(
+                    isbn = isbn,
+                    title = title,
+                    nbPages = nbPages
+                )
+            )
+            _uiState.update { it.copy(isAddingBook = false) }
+            _uiEvent.emit(BookUiEvent.ShowToast("Book added successfully"))
+        }
+    }
+
+    fun getTotalPages(): Int {
+        return uiState.value.books.sumOf { it.nbPages }
     }
 }
