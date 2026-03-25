@@ -2,57 +2,41 @@ package com.ElOuedUniv.maktaba.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.domain.usecase.GetBooksUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * ViewModel for managing book-related UI state
- * This follows the MVVM pattern where ViewModel acts as a bridge between
- * the UI and the business logic (Use Cases)
+ * ViewModel for book list and detail screens.
  */
-class BookViewModel(
+@HiltViewModel
+class BookViewModel @Inject constructor(
     private val getBooksUseCase: GetBooksUseCase
 ) : ViewModel() {
 
-    // Private mutable state for internal use
-    private val _books = MutableStateFlow<List<Book>>(emptyList())
-    
-    // Public immutable state for UI observation
-    val books: StateFlow<List<Book>> = _books.asStateFlow()
-
-    // Loading state
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    private val _uiState = MutableStateFlow(BookUiState())
+    val uiState: StateFlow<BookUiState> = _uiState.asStateFlow()
 
     init {
-        // Load books when ViewModel is created
         loadBooks()
     }
 
-    /**
-     * Load all books from the use case
-     */
     private fun loadBooks() {
         viewModelScope.launch {
-            _isLoading.value = true
-            try {
-                val bookList = getBooksUseCase()
-                _books.value = bookList
-            } finally {
-                _isLoading.value = false
+            _uiState.update { it.copy(isLoading = true) }
+            getBooksUseCase().collect { books ->
+                _uiState.update {
+                    it.copy(
+                        books = books,
+                        isLoading = false
+                    )
+                }
             }
         }
-    }
-
-    /**
-     * Refresh the books list
-     * Can be called from UI to reload data
-     */
-    fun refreshBooks() {
-        loadBooks()
     }
 }
