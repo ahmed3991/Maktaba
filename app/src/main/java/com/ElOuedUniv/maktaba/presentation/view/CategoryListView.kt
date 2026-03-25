@@ -41,18 +41,31 @@ fun CategoryListView(
             )
         }
     ) { paddingValues ->
-        Box(
+        // استخدمنا Column لتنظيم العداد فوق القائمة
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            if (isLoading) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            } else {
-                if (categories.isEmpty()) {
+            // ⭐ Bonus 1: عرض إجمالي عدد الأصناف
+            if (!isLoading && categories.isNotEmpty()) {
+                Text(
+                    text = "Total Categories: ${categories.size}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(16.dp),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            // Box لعرض التحميل أو القائمة أو رسالة الفراغ
+            Box(modifier = Modifier.fillMaxSize()) {
+                if (isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                } else if (categories.isEmpty()) {
                     EmptyCategoriesMessage(modifier = Modifier.align(Alignment.Center))
                 } else {
-                    CategoryList(categories, modifier = Modifier.fillMaxSize())
+                    CategoryList(categories = categories, modifier = Modifier.fillMaxSize())
                 }
             }
         }
@@ -107,12 +120,6 @@ fun EmptyCategoriesMessage(modifier: Modifier = Modifier) {
         Text(
             text = "No categories available",
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Complete the TODO exercises in TP2",
-            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

@@ -33,8 +33,9 @@ class CategoryViewModel : ViewModel() {
             }
         }
     }
+    // ⭐ Bonus 2: البحث عن صنف بواسطة ID
+    fun getCategoryById(id: String): Category? {
+        return _categories.value.find { it.id == id }
 
-    fun refreshCategories() {
-        loadCategories()
     }
 }
