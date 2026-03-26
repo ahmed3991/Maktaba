@@ -2,15 +2,14 @@ package com.ElOuedUniv.maktaba.presentation.book
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.domain.usecase.GetBooksUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,11 +17,8 @@ class BookViewModel @Inject constructor(
     private val getBooksUseCase: GetBooksUseCase
 ) : ViewModel() {
 
-    private val _books = MutableStateFlow<List<Book>>(emptyList())
-    val books: StateFlow<List<Book>> = _books.asStateFlow()
-
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    private val _uiState = MutableStateFlow(BookUiState())
+    val uiState: StateFlow<BookUiState> = _uiState.asStateFlow()
 
     init {
         loadBooks()
@@ -30,14 +26,30 @@ class BookViewModel @Inject constructor(
 
     fun loadBooks() {
         viewModelScope.launch {
-            _isLoading.value = true
-                getBooksUseCase().catch {
-                    _isLoading.value = false
-                }.collect { bookList ->
-                    _books.value = bookList
-                    _isLoading.value = false
-                }
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    errorMessage = null
+                )
+            }
 
+            getBooksUseCase()
+                .catch {
+                    _uiState.update { currentState ->
+                        currentState.copy(
+                            isLoading = false,
+                            errorMessage = it.message
+                        )
+                    }
+                }
+                .collect { bookList ->
+                    _uiState.update { currentState ->
+                        currentState.copy(
+                            books = bookList,
+                            isLoading = false
+                        )
+                    }
+                }
         }
     }
 
@@ -63,4 +75,3 @@ class BookViewModel @Inject constructor(
         loadBooks()
     }
 }
-
