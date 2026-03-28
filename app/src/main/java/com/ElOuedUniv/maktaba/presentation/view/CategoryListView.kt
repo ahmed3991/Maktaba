@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.ElOuedUniv.maktaba.data.model.Category
 import com.ElOuedUniv.maktaba.presentation.viewmodel.CategoryViewModel
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryListView(
@@ -97,9 +98,14 @@ fun CategoryItem(category: Category) {
                 .padding(16.dp)
         ) {
             Text(
-                text = "Category Item",
+                text = category.name,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = category.description,   // ← وصف التصنيف
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
