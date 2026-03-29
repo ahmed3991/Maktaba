@@ -23,13 +23,17 @@ class BookRepository {
      * )
      */
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+        Book(isbn = "978-9-17-699426-9", title = "Clean Code", nbPages = 120),
+    Book(isbn = "978-2-32-201722-5", title = "The Pragmatic Programmer", nbPages = 540),
+    Book(isbn = "978-0-59-600712-6", title = "Design Patterns", nbPages = 638),
+    Book(isbn = "978-0-59-600874-1", title = "Refactoring", nbPages = 220),
+    Book(isbn = "978-0-59-600712-6", title = "Head First Design Patterns", nbPages = 638),
+            Book(isbn = "9780470068229", title = "Learning Python", nbPages = 570),
+    Book(isbn = "9780132778046", title = "Effective Java", nbPages =384 ),
+    Book(isbn = "9780137645794", title = "Android Programming Big Nerd Ranch", nbPages = 688),
+    Book(isbn = "9781965764282", title = "Jetpack Compose book", nbPages =758 ),
+    Book(isbn = "9781484244678", title = "Android development book", nbPages = 508),
     )
-
     /**
      * TODO for Students (TP1 - Exercise 2):
      * Add 5 more books to the list above.
