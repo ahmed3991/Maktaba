@@ -35,6 +35,7 @@ class AddBookViewModel @Inject constructor(
             }
 
             AddBookUiAction.OnAddClick -> {
+                validateInputs()
                 if (_uiState.value.isFormValid) {
                     addBook()
                 }

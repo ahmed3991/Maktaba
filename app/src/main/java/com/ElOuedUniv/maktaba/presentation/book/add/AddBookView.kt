@@ -54,11 +54,6 @@ fun AddBookView(
         }
     }
 
-    val isFormFilled =
-        uiState.title.isNotBlank() &&
-                uiState.isbn.isNotBlank() &&
-                uiState.nbPages.isNotBlank()
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -104,7 +99,8 @@ fun AddBookView(
                         Icon(
                             imageVector = Icons.Default.Menu,
                             contentDescription = "Add Cover",
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                            tint = MaterialTheme.colorScheme.
+                            onSecondaryContainer
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
@@ -126,6 +122,10 @@ fun AddBookView(
                 value = uiState.title,
                 onValueChange = { viewModel.onAction(AddBookUiAction.OnTitleChange(it)) },
                 label = { Text("Title") },
+                isError = uiState.titleError != null,
+                supportingText = {
+                    uiState.titleError?.let { Text(it) }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -134,6 +134,10 @@ fun AddBookView(
                 value = uiState.isbn,
                 onValueChange = { viewModel.onAction(AddBookUiAction.OnIsbnChange(it)) },
                 label = { Text("ISBN") },
+                isError = uiState.isbnError != null,
+                supportingText = {
+                    uiState.isbnError?.let { Text(it) }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -142,6 +146,10 @@ fun AddBookView(
                 value = uiState.nbPages,
                 onValueChange = { viewModel.onAction(AddBookUiAction.OnPagesChange(it)) },
                 label = { Text("Pages") },
+                isError = uiState.pagesError != null,
+                supportingText = {
+                    uiState.pagesError?.let { Text(it) }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -162,7 +170,7 @@ fun AddBookView(
                 Button(
                     onClick = { viewModel.onAction(AddBookUiAction.OnAddClick) },
                     modifier = Modifier.weight(1f),
-                    enabled = isFormFilled
+                    enabled = uiState.isFormValid
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
