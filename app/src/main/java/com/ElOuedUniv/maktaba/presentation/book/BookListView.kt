@@ -129,7 +129,7 @@ fun BookItem(
                 .padding(12.dp)
         ) {
 
-            // Cover (placeholder)
+            // 📚 صورة (placeholder)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -147,26 +147,26 @@ fun BookItem(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            // 📖 Title
             Text(
                 text = book.title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                maxLines = 2
             )
 
             Spacer(modifier = Modifier.height(6.dp))
 
+            // 🔢 ISBN
             Text(
                 text = "ISBN: ${book.isbn}",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // 📊 Status
             Surface(
                 shape = MaterialTheme.shapes.small,
                 color = MaterialTheme.colorScheme.primaryContainer
@@ -181,7 +181,6 @@ fun BookItem(
         }
     }
 }
-
 @Composable
 fun EmptyBooksMessage(modifier: Modifier = Modifier) {
     Column(
