@@ -8,6 +8,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -24,17 +26,34 @@ fun BookListView(
     onCategoriesClick: () -> Unit = {},
     viewModel: BookViewModel = hiltViewModel()
 ) {
-    val books by viewModel.books.collectAsState()
-    val isLoading by viewModel.isLoading.collectAsState()
-    
+    val uiState by viewModel.uiState.collectAsState()
+
     // TODO: Exercise 3 - Use a single delegated state from the ViewModel
     // val uiState by viewModel.uiState.collectAsState()
 
-    if (/* TODO: uiState.isAddingBook */ false) {
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collect { event ->
+            when (event) {
+                is BookUiEvent.ShowSnackbar -> {
+                    android.widget.Toast.makeText(
+                        LocalContext.current,
+                        event.message,
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+                BookUiEvent.NavigateToCategories -> {
+                    // Handle navigation later
+                }
+            }
+        }
+    }
+
+
+    if (uiState.isAddingBook) {
         AddBookDialog(
-            onDismiss = { /* TODO: viewModel.onAction(BookUiAction.OnDismissAddBook) */ },
+            onDismiss = { viewModel.onAction(BookUiAction.OnDismissAddBook) },
             onConfirm = { title, isbn, pages ->
-                /* TODO: viewModel.onAction(BookUiAction.OnAddBookConfirm(title, isbn, pages)) */
+                viewModel.onAction(BookUiAction.OnAddBookConfirm(title, isbn, pages))
             }
         )
     }
@@ -58,11 +77,11 @@ fun BookListView(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { 
-                /* TODO: Exercise 3 - viewModel.onAction(BookUiAction.OnAddBookClick) */
-            }) {
+            FloatingActionButton(
+                onClick = { viewModel.onAction(BookUiAction.OnAddBookClick) }
+            ) {
                 Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Default.Add,
+                    imageVector = Icons.Default.Add,
                     contentDescription = "Add Book"
                 )
             }
@@ -73,25 +92,20 @@ fun BookListView(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
+            if (uiState.isLoading) {
+                CircularProgressIndicator()
             } else {
-                if (books.isEmpty()) {
-                    EmptyBooksMessage(
-                        modifier = Modifier.align(Alignment.Center)
-                    )
+                if (uiState.books.isEmpty()) {
+                    EmptyBooksMessage()
                 } else {
-                    BookList(
-                        books = books,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    BookList(books = uiState.books, )
+                }
+            }
                 }
             }
         }
-    }
-}
+
+
 
 @Composable
 fun BookList(
@@ -125,13 +139,13 @@ fun BookItem(book: Book) {
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
-            
+
             Spacer(modifier = Modifier.height(8.dp))
-            
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
-              ) {
+            ) {
                 Column {
                     Text(
                         text = "ISBN:",
@@ -143,7 +157,7 @@ fun BookItem(book: Book) {
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
-                
+
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "Pages:",
@@ -184,4 +198,3 @@ fun EmptyBooksMessage(modifier: Modifier = Modifier) {
         )
     }
 }
-

@@ -283,7 +283,7 @@ Update the class constructor:
 ```kotlin
 class CategoryViewModel(
     private val getCategoriesUseCase: GetCategoriesUseCase
-) : ViewModel() {
+) : ViewModel() 
 ```
 
 #### Step 4.2: Use the Use Case
