@@ -1,5 +1,6 @@
 package com.ElOuedUniv.maktaba.presentation.book
 
+import android.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -10,7 +11,8 @@ import androidx.compose.ui.window.Dialog
 @Composable
 fun AddBookDialog(
     onDismiss: () -> Unit,
-    onConfirm: (title: String, isbn: String, nbPages: Int) -> Unit
+    onConfirm: ( title: String, isbn: String, nbPages: Int
+           ) -> Unit
 ) {
     var title by remember { mutableStateOf("") }
     var isbn by remember { mutableStateOf("") }

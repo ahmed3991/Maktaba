@@ -36,6 +36,6 @@ object DomainModule {
     fun provideAddBookUseCase(
         bookRepository: BookRepository
     ): AddBookUseCase {
-        return AddBookUseCase(bookRepository)
+        return AddBookUseCase(bookRepository,)
     }
 }
