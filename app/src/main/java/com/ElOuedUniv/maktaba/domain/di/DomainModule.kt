@@ -17,14 +17,6 @@ object DomainModule {
 
     @Provides
     @Singleton
-    fun provideGetCategoriesUseCase(
-        categoryRepository: CategoryRepository
-    ): GetCategoriesUseCase {
-        return GetCategoriesUseCase(categoryRepository)
-    }
-
-    @Provides
-    @Singleton
     fun provideGetBooksUseCase(
         bookRepository: BookRepository
     ): GetBooksUseCase {
@@ -37,5 +29,13 @@ object DomainModule {
         bookRepository: BookRepository
     ): AddBookUseCase {
         return AddBookUseCase(bookRepository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetCategoriesUseCase(
+        categoryRepository: CategoryRepository
+    ): GetCategoriesUseCase {
+        return GetCategoriesUseCase(categoryRepository)
     }
 }

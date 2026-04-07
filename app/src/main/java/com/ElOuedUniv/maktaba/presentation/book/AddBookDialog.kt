@@ -5,7 +5,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 
 @Composable
 fun AddBookDialog(
@@ -47,7 +46,8 @@ fun AddBookDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    onConfirm(title, isbn, nbPages.toIntOrNull() ?: 0)
+                    val pages = nbPages.toIntOrNull() ?: 0
+                    onConfirm(title, isbn, pages)
                 }
             ) {
                 Text("Confirm")

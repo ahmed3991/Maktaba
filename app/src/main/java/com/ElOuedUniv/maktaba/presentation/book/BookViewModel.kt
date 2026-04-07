@@ -3,6 +3,8 @@ package com.ElOuedUniv.maktaba.presentation.book
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ElOuedUniv.maktaba.data.model.Book
+import com.ElOuedUniv.maktaba.presentation.book.BookUiState
+import com.ElOuedUniv.maktaba.domain.usecase.AddBookUseCase
 import com.ElOuedUniv.maktaba.domain.usecase.GetBooksUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,54 +15,41 @@ import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
+
+
 @HiltViewModel
 class BookViewModel @Inject constructor(
-    private val getBooksUseCase: GetBooksUseCase
+    private val getBooksUseCase: GetBooksUseCase,
+    private val addBookUseCase: AddBookUseCase
 ) : ViewModel() {
 
-    private val _books = MutableStateFlow<List<Book>>(emptyList())
-    val books: StateFlow<List<Book>> = _books.asStateFlow()
+    private val _uiState = MutableStateFlow(BookUiState())
+    val uiState: StateFlow<BookUiState> = _uiState.asStateFlow()
 
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
-
-    init {
-        loadBooks()
-    }
+    init { loadBooks() }
 
     fun loadBooks() {
         viewModelScope.launch {
-            _isLoading.value = true
-                getBooksUseCase().catch {
-                    _isLoading.value = false
-                }.collect { bookList ->
-                    _books.value = bookList
-                    _isLoading.value = false
-                }
-
+            _uiState.value = _uiState.value.copy(isLoading = true)
+            getBooksUseCase().catch { e ->
+                _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = e.message)
+            }.collect { books ->
+                _uiState.value = _uiState.value.copy(books = books, isLoading = false)
+            }
         }
     }
 
-    /**
-     * TODO: Exercise 3 - Handle UI Actions
-     */
     fun onAction(action: BookUiAction) {
-        when (action) {
-            BookUiAction.RefreshBooks -> refreshBooks()
-            BookUiAction.OnAddBookClick -> {
-                // TODO: Set isAddingBook = true in your uiState
-            }
-            BookUiAction.OnDismissAddBook -> {
-                // TODO: Set isAddingBook = false
-            }
+        when(action) {
+            BookUiAction.RefreshBooks -> loadBooks()
+            BookUiAction.OnAddBookClick -> _uiState.value = _uiState.value.copy(isAddingBook = true)
+            BookUiAction.OnDismissAddBook -> _uiState.value = _uiState.value.copy(isAddingBook = false)
             is BookUiAction.OnAddBookConfirm -> {
-                // TODO: Call AddBookUseCase and hide dialog
+                viewModelScope.launch {
+                    addBookUseCase(Book(isbn = action.isbn, title = action.title, nbPages = action.nbPages))
+                    _uiState.value = _uiState.value.copy(isAddingBook = false)
+                }
             }
         }
-    }
-
-    fun refreshBooks() {
-        loadBooks()
     }
 }
-
