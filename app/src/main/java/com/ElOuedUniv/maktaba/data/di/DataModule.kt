@@ -16,17 +16,13 @@ object DataModule {
 
     @Provides
     @Singleton
-    fun provideCategoryRepository(
-        categoryRepositoryImpl: CategoryRepositoryImpl
-    ): CategoryRepository {
-        return categoryRepositoryImpl
+    fun provideBookRepository(): BookRepository {
+        return BookRepositoryImpl()
     }
 
     @Provides
     @Singleton
-    fun provideBookRepository(
-        bookRepositoryImpl: BookRepositoryImpl
-    ): BookRepository {
-        return bookRepositoryImpl
+    fun provideCategoryRepository(): CategoryRepository {
+        return CategoryRepositoryImpl()
     }
 }
