@@ -1,8 +1,11 @@
-package com.ElOuedUniv.maktaba.presentation.screens
+package com.ElOuedUniv.maktaba.presentation.book
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -11,49 +14,110 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.ElOuedUniv.maktaba.data.model.Book
-import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
+import com.ElOuedUniv.maktaba.presentation.book.BookViewModel
 
-/**
- * Main screen displaying the list of books
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BookListScreen(
-    viewModel: BookViewModel
+fun BookListView(
+    onCategoriesClick: () -> Unit = {},
+    viewModel: BookViewModel = hiltViewModel()
 ) {
     val books by viewModel.books.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    
+    // TODO: Exercise 3 - Use a single delegated state from the ViewModel
+    // val uiState by viewModel.uiState.collectAsState()
+
+    if (/* TODO: uiState.isAddingBook */ false) {
+        AddBookDialog(
+            onDismiss = { /* TODO: viewModel.onAction(BookUiAction.OnDismissAddBook) */ },
+            onConfirm = { title, isbn, pages ->
+                /* TODO: viewModel.onAction(BookUiAction.OnAddBookConfirm(title, isbn, pages)) */
+            }
+        )
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Maktaba - My Library") },
+                actions = {
+                    IconButton(onClick = onCategoriesClick) {
+                        Icon(
+                            imageVector = Icons.Default.Menu,
+                            contentDescription = "Categories"
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { 
+                /* TODO: Exercise 3 - viewModel.onAction(BookUiAction.OnAddBookClick) */
+            }) {
+                Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Default.Add,
+                    contentDescription = "Add Book"
+                )
+            }
         }
     ) { paddingValues ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
             if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
             } else {
                 if (books.isEmpty()) {
-                    EmptyBooksMessage(
-                        modifier = Modifier.align(Alignment.Center)
-                    )
+                    EmptyBooksMessage(modifier = Modifier.fillMaxSize().wrapContentHeight(Alignment.CenterVertically))
                 } else {
+
+                    // --- إضافة أزرار التحكم هنا ---
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        // زر الفلترة (استدعاء الدالة من الـ ViewModel)
+                        Button(
+                            onClick = { viewModel.filterLongBooks() },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("كتب فوق 400 صفحة", style = MaterialTheme.typography.labelSmall)
+                        }
+
+                        // زر عرض الكل (استدعاء دالة إعادة الضبط)
+                        OutlinedButton(
+                            onClick = { viewModel.resetFilter() },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("عرض الكل", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+
+                    // سطر عدد الكتب
+                    Text(
+                        text = "إجمالي عدد الكتب المعروضة: ${books.size}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+
+                    // عرض القائمة تحت الأزرار والسطر
                     BookList(
                         books = books,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -61,9 +125,6 @@ fun BookListScreen(
     }
 }
 
-/**
- * Composable for displaying a list of books
- */
 @Composable
 fun BookList(
     books: List<Book>,
@@ -80,9 +141,6 @@ fun BookList(
     }
 }
 
-/**
- * Composable for displaying a single book item
- */
 @Composable
 fun BookItem(book: Book) {
     Card(
@@ -105,7 +163,7 @@ fun BookItem(book: Book) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+              ) {
                 Column {
                     Text(
                         text = "ISBN:",
@@ -134,9 +192,6 @@ fun BookItem(book: Book) {
     }
 }
 
-/**
- * Composable for displaying empty state message
- */
 @Composable
 fun EmptyBooksMessage(modifier: Modifier = Modifier) {
     Column(
@@ -161,3 +216,4 @@ fun EmptyBooksMessage(modifier: Modifier = Modifier) {
         )
     }
 }
+
