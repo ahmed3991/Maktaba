@@ -14,9 +14,7 @@ import kotlinx.coroutines.launch
  * This follows the MVVM pattern where ViewModel acts as a bridge between
  * the UI and the business logic (Use Cases)
  */
-class BookViewModel(
-    private val getBooksUseCase: GetBooksUseCase
-) : ViewModel() {
+class BookViewModel(private val getBooksUseCase: GetBooksUseCase) : ViewModel() {
 
     // Private mutable state for internal use
     private val _books = MutableStateFlow<List<Book>>(emptyList())

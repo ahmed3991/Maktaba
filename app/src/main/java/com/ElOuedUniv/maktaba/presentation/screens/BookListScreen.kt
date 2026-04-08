@@ -19,9 +19,7 @@ import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BookListScreen(
-    viewModel: BookViewModel
-) {
+fun BookListScreen(viewModel: BookViewModel) {
     val books by viewModel.books.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
 
