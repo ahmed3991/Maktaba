@@ -5,9 +5,9 @@ import com.ElOuedUniv.maktaba.data.repository.BookRepository
 import javax.inject.Inject
 
 class AddBookUseCase @Inject constructor(
-    private val repository: BookRepository
+    private val bookRepository: BookRepository
 ) {
-    suspend operator fun invoke(book: Book) {
-        repository.addBook(book)
+    operator fun invoke(book: Book) {
+        bookRepository.addBook(book)
     }
 }
