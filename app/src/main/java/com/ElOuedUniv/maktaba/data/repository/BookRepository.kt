@@ -2,26 +2,10 @@ package com.ElOuedUniv.maktaba.data.repository
 
 import com.ElOuedUniv.maktaba.data.model.Book
 
-/**
- * Repository for managing book data
- * This follows the Repository pattern to abstract data sources
- */
+
 class BookRepository {
 
-    /**
-     * TODO for Students (TP1 - Exercise 1):
-     * Complete the book information for each book in the list below.
-     * Add the following information for each book:
-     * - isbn: Use a valid ISBN-13 format (e.g., "978-3-16-148410-0")
-     * - nbPages: Add the actual number of pages
-     *
-     * Example:
-     * Book(
-     *     isbn = "978-0-13-468599-1",
-     *     title = "Clean Code",
-     *     nbPages = 464
-     * )
-     */
+    
     private val booksList = listOf(
         Book(isbn = "978-0-13-468599-1", title = "Clean Code", nbPages = 464),
         Book(isbn = "978-0-7-587421-3", title = "The Pragmatic Programmer", nbPages = 524),
