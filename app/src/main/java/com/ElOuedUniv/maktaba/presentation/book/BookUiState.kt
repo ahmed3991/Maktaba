@@ -1,0 +1,13 @@
+package com.ElOuedUniv.maktaba.presentation.book
+
+import com.ElOuedUniv.maktaba.data.model.Book
+
+
+
+
+data class BookUiState(
+    val books: List<Book> = emptyList(),
+    val isLoading: Boolean = false,
+    val error: String? = null,
+    val isAddingBook: Boolean = false // State for the FAB form
+)
