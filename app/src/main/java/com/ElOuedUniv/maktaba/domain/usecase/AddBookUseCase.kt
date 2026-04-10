@@ -9,5 +9,6 @@ class AddBookUseCase @Inject constructor(
 ) {
     operator fun invoke(book: Book) {
         // TODO: Exercise 3 - Call the repository to add the book
+        bookRepository.addBook(book)
     }
 }
