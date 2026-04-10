@@ -1,6 +1,8 @@
 package com.ElOuedUniv.maktaba.data.model
 
-// TODO: Complete the Category data class implementation
+import com.ElOuedUniv.maktaba.enums.CategoryName
 data class Category(
-    val placeholder: String = ""
+    val id: String,
+    val name: CategoryName,
+    val description: String? = null,
 )
