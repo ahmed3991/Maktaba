@@ -10,7 +10,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ElOuedUniv.maktaba"
+        applicationId = "com.ElOuedUniv.maktaba_v2"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -29,8 +29,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
