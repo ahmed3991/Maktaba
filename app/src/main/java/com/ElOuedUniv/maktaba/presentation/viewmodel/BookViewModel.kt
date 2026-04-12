@@ -27,6 +27,9 @@ class BookViewModel(
     // Loading state
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    // حساب إجمالي الصفحات من قائمة الكتب الحالية
+    val totalPages: Int
+        get() = books.value.sumOf { it.nbPages }
 
     init {
         // Load books when ViewModel is created

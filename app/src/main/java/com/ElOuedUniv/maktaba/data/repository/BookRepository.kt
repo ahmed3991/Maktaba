@@ -23,12 +23,18 @@ class BookRepository {
      * )
      */
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+        Book(isbn = "9780132350884", title = "Clean Code", nbPages = 464),
+        Book(isbn = "9780135957059", title = "The Pragmatic Programmer", nbPages = 352),
+        Book(isbn = "9780201633610", title = "Design Patterns", nbPages = 395),
+        Book(isbn = "9780134757599", title = "Refactoring", nbPages = 448),
+        Book(isbn = "9781449374457", title = "Head First Design Patterns", nbPages = 672),
+        Book(isbn = "9780134494166", title = "Clean Architecture", nbPages = 432),
+        Book(isbn = "9780134685991", title = "Effective Java", nbPages = 416),
+        Book(isbn = "9781617294945", title = "Grokking Algorithms", nbPages = 256),
+        Book(isbn = "9780262033848", title = "Introduction to Algorithms", nbPages = 1312),
+        Book(isbn = "9781491950357", title = "Don't Make Me Think", nbPages = 216)
     )
+
 
     /**
      * TODO for Students (TP1 - Exercise 2):
@@ -58,4 +64,10 @@ class BookRepository {
     fun getBookByIsbn(isbn: String): Book? {
         return booksList.find { it.isbn == isbn }
     }
+    // ... هنا توجد قائمة الكتب booksList ...
+
+    fun getLongBooks(): List<Book> {
+        return booksList.filter { it.nbPages > 400 }
+    }
+
 }
