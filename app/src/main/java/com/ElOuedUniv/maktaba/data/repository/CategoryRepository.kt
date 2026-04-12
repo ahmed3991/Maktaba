@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface CategoryRepository {
     
-    fun getAllCategories(): Flow<List<Category>>
+    fun getAllCategories(): List<Category>
     
     fun getCategoryById(id: String): Category?
 }
