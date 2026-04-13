@@ -74,12 +74,15 @@ fun CategoryList(
     categories: List<Category>,
     modifier: Modifier = Modifier
 ) {
-    Text(
-        text = "Total Categories: ${categories.size}",
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(16.dp)
-    )
-    LazyColumn(
+    Column {
+        Text(
+            text = "Total Categories: ${categories.size}",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(16.dp)
+        )
+
+
+        LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -89,6 +92,8 @@ fun CategoryList(
         }
     }
 }
+}
+
 
 @Composable
 fun CategoryItem(category: Category) {
