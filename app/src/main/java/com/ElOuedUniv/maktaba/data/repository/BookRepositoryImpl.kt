@@ -10,12 +10,32 @@ import javax.inject.Inject
 
 class BookRepositoryImpl @Inject constructor() : BookRepository {
 
-    private val _booksList = mutableListOf(
-        Book(isbn = "11111", title = "Clean Code", nbPages = 10),
-        Book(isbn = "22222", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "33333", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "44444", title = "Refactoring", nbPages = 0),
-        Book(isbn = "55555", title = "Head First Design Patterns", nbPages = 0)
+    private val _booksList = listOf(
+            Book(
+                isbn = "978-0132350884",
+                title = "Clean Code",
+                nbPages = 464
+            ),
+            Book(
+            isbn = "978-0201616224",
+            title = "The Pragmatic Programmer",
+            nbPages = 352
+            ),
+           Book(
+           isbn = "978-0596007126",
+           title = "Head First Design Patterns",
+           nbPages = 694
+           ),
+          Book(
+          isbn = "978-0134757599",
+          title = "Refactoring",
+          nbPages = 448
+          ),
+          Book(
+          isbn = "978-0321356680",
+          title = "Effective Java",
+          nbPages = 416
+          )
     )
 
     private val booksFlow = MutableSharedFlow<List<Book>>(replay = 1).apply {

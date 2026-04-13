@@ -120,6 +120,7 @@ fun BookItem(book: Book, onClick: () -> Unit) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
+
               ) {
                 Column {
                     Text(
