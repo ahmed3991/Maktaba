@@ -16,19 +16,19 @@ import androidx.compose.ui.unit.dp
 import com.ElOuedUniv.maktaba.data.model.Category
 import com.ElOuedUniv.maktaba.presentation.viewmodel.CategoryViewModel
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CategoryListView(
-    viewModel: CategoryViewModel,
-    onBackClick: () -> Unit
-) {
+fun CategoryListView( viewModel: CategoryViewModel, onBackClick: () -> Unit ) {
+
     val categories by viewModel.categories.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    val totalCategories by viewModel.totalCategories.collectAsState()
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Categories") },
+                title = { Text("Categories ($totalCategories)") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -97,11 +97,19 @@ fun CategoryItem(category: Category) {
                 .padding(16.dp)
         ) {
             Text(
-                text = "Category Item",
+                text = category.name,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         }
+        category.description?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(modifier = Modifier.height(5.dp))
     }
 }
 
