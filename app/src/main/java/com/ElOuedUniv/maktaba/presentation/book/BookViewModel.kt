@@ -3,26 +3,36 @@ package com.ElOuedUniv.maktaba.presentation.book
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ElOuedUniv.maktaba.data.model.Book
+import com.ElOuedUniv.maktaba.domain.usecase.AddBookUseCase
 import com.ElOuedUniv.maktaba.domain.usecase.GetBooksUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
 class BookViewModel @Inject constructor(
-    private val getBooksUseCase: GetBooksUseCase
+    private val getBooksUseCase: GetBooksUseCase,
+    private val addBookUseCase: AddBookUseCase
 ) : ViewModel() {
 
-    private val _books = MutableStateFlow<List<Book>>(emptyList())
-    val books: StateFlow<List<Book>> = _books.asStateFlow()
+    // Single unified state
+    private val _uiState = MutableStateFlow(BookUiState())
+    val uiState: StateFlow<BookUiState> = _uiState.asStateFlow()
 
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    // Keep these for backward compatibility with existing views
+    val books: StateFlow<List<Book>>
+        get() = uiState.map { it.books }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    val isLoading: StateFlow<Boolean>
+        get() = uiState.map { it.isLoading }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     init {
         loadBooks()
@@ -30,31 +40,60 @@ class BookViewModel @Inject constructor(
 
     fun loadBooks() {
         viewModelScope.launch {
-            _isLoading.value = true
-                getBooksUseCase().catch {
-                    _isLoading.value = false
+            _uiState.update { it.copy(isLoading = true) }
+            try {
+                getBooksUseCase().catch { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = error.message
+                        )
+                    }
                 }.collect { bookList ->
-                    _books.value = bookList
-                    _isLoading.value = false
+                    _uiState.update {
+                        it.copy(
+                            books = bookList,
+                            isLoading = false,
+                            errorMessage = null
+                        )
+                    }
                 }
-
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = e.message
+                    )
+                }
+            }
         }
     }
 
-    /**
-     * TODO: Exercise 3 - Handle UI Actions
-     */
     fun onAction(action: BookUiAction) {
         when (action) {
             BookUiAction.RefreshBooks -> refreshBooks()
             BookUiAction.OnAddBookClick -> {
-                // TODO: Set isAddingBook = true in your uiState
+                _uiState.update { it.copy(isAddingBook = true) }
             }
             BookUiAction.OnDismissAddBook -> {
-                // TODO: Set isAddingBook = false
+                _uiState.update { it.copy(isAddingBook = false) }
             }
             is BookUiAction.OnAddBookConfirm -> {
-                // TODO: Call AddBookUseCase and hide dialog
+                addBook(action.title, action.isbn, action.nbPages)
+            }
+        }
+    }
+
+    private fun addBook(title: String, isbn: String, nbPages: Int) {
+        viewModelScope.launch {
+            try {
+                val newBook = Book(isbn = isbn, title = title, nbPages = nbPages)
+                addBookUseCase(newBook)
+                _uiState.update { it.copy(isAddingBook = false) }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(errorMessage = e.message)
+                }
             }
         }
     }
@@ -63,4 +102,3 @@ class BookViewModel @Inject constructor(
         loadBooks()
     }
 }
-
