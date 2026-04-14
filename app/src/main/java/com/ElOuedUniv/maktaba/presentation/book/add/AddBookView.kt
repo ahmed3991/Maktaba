@@ -17,54 +17,80 @@ fun AddBookView(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(uiState.isSuccess) {
-        if (uiState.isSuccess) {
-            onBackClick()
-        }
-    }
-
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Add New Book") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
                     }
                 }
             )
         }
     ) { padding ->
+
         Column(
-            modifier = Modifier.padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier
+                .padding(padding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
             OutlinedTextField(
                 value = uiState.title,
-                onValueChange = { viewModel.onAction(AddBookUiAction.OnTitleChange(it)) },
+                onValueChange = {
+                    viewModel.onAction(AddBookUiAction.OnTitleChange(it))
+                },
                 label = { Text("Title") },
                 modifier = Modifier.fillMaxWidth()
             )
+
             OutlinedTextField(
                 value = uiState.isbn,
-                onValueChange = { viewModel.onAction(AddBookUiAction.OnIsbnChange(it)) },
+                onValueChange = {
+                    viewModel.onAction(AddBookUiAction.OnIsbnChange(it))
+                },
                 label = { Text("ISBN") },
                 modifier = Modifier.fillMaxWidth()
             )
+
             OutlinedTextField(
-                value = uiState.nbPages,
-                onValueChange = { viewModel.onAction(AddBookUiAction.OnPagesChange(it)) },
+                value = uiState.pages,
+                onValueChange = {
+                    viewModel.onAction(AddBookUiAction.OnPagesChange(it))
+                },
                 label = { Text("Pages") },
                 modifier = Modifier.fillMaxWidth()
             )
-            
+
             Spacer(modifier = Modifier.height(16.dp))
-            
-            Button(
-                onClick = { viewModel.onAction(AddBookUiAction.OnAddClick) },
-                modifier = Modifier.fillMaxWidth()
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Confirm Add")
+
+                Button(
+                    onClick = {
+                        viewModel.onAction(AddBookUiAction.OnAddClick)
+                        onBackClick()
+                    },
+                    enabled = uiState.isFormValid,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Confirm Add")
+                }
+
+                Button(
+                    onClick = { onBackClick() },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Cancel")
+                }
             }
         }
     }
