@@ -14,6 +14,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookDetailView(
+    isbn: String,
     onBackClick: () -> Unit,
     viewModel: BookDetailViewModel = hiltViewModel()
 ) {
