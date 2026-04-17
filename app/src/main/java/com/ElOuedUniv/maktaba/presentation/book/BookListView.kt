@@ -1,6 +1,5 @@
 package com.ElOuedUniv.maktaba.presentation.book
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -8,7 +7,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,7 +37,7 @@ fun BookListView(
         containerColor = Color(0xFFF5F5F5),
         topBar = {
             TopAppBar(
-                title = { Text("Maktaba - My Library") },
+                title = { Text("Maktaba - My Library", fontWeight = FontWeight.Bold) },
                 actions = {
                     IconButton(onClick = onCategoriesClick) {
                         Icon(Icons.Default.Menu, contentDescription = "Categories")
@@ -59,12 +57,11 @@ fun BookListView(
                 Icon(
                     Icons.Default.Add,
                     contentDescription = "Add Book",
-                    tint = Color.White
+                    tint = Color(0xFF38006B)
                 )
             }
         }
     ) { paddingValues ->
-
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -72,7 +69,8 @@ fun BookListView(
         ) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
+                    modifier = Modifier.align(Alignment.Center),
+                    color = Color(0xFF38006B)
                 )
             } else if (uiState.books.isEmpty()) {
                 EmptyBooksMessage(
@@ -99,8 +97,8 @@ fun BookList(
         columns = GridCells.Fixed(2),
         modifier = modifier,
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(books) { book ->
             BookItem(
@@ -116,14 +114,11 @@ fun BookItem(book: Book, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        shape = MaterialTheme.shapes.large,
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.White)
-        ) {
+        Column {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(book.imageUrl ?: "https://picsum.photos/seed/${book.isbn}/200/300")
@@ -149,12 +144,6 @@ fun BookItem(book: Book, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray
                 )
-
-                Text(
-                    text = "${book.nbPages} pages",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
             }
         }
     }
@@ -169,7 +158,7 @@ fun EmptyBooksMessage(modifier: Modifier = Modifier) {
         Text("📚", style = MaterialTheme.typography.displayLarge)
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "No books in your library",
+            text = "Your library is empty",
             style = MaterialTheme.typography.titleMedium
         )
     }
