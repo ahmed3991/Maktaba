@@ -1,0 +1,29 @@
+[33mcommit bac83100cb9d47736bc92b35506ae024f9072f1b[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mTP3[m[33m, [m[1;31mzahraaaa/TP3[m[33m)[m
+Author: Ahmed <ahmed.g@turing.com>
+Date:   Wed Mar 4 09:27:14 2026 +0100
+
+    Fix AddBookUseCase di
+
+[33mcommit 0cebb25de03f012ffc57a826ba4741fa82e79d16[m
+Author: Ahmed <ahmed.g@turing.com>
+Date:   Wed Mar 4 01:45:13 2026 +0100
+
+    Implement Dagger Hilt, reactive UI patterns (State, Actions, Events), and add book functionality with a feature-based structure.
+
+[33mcommit 77108f59f66955b55a95b4d1c59645b625592c3c[m[33m ([m[1;31mzahraaaa/TP2[m[33m, [m[1;31mupstream/TP2[m[33m)[m
+Author: Ahmed <ahmed.g@turing.com>
+Date:   Tue Feb 17 21:05:23 2026 +0100
+
+    Implement category management with new models, repositories, use cases, and views, and refactor BookRepository to an interface.
+
+[33mcommit 679011c17bc23ea5979da77ee7b2e21982459ab4[m
+Author: Ahmed <ahmed.g@turing.com>
+Date:   Tue Feb 17 18:53:22 2026 +0100
+
+    Populate initial book data, remove instructional comments, and update IDE project configuration
+
+[33mcommit ade6cf17e5990c943acb76c560aca224d8f8a628[m[33m ([m[1;31mzahraaaa/main[m[33m, [m[1;31mzahraaaa/TP1[m[33m, [m[1;31mzahraaaa/HEAD[m[33m, [m[1;31mupstream/main[m[33m, [m[1;31mupstream/TP1[m[33m, [m[1;31mupstream/HEAD[m[33m, [m[1;32mmain[m[33m)[m
+Author: Ahmed <ahmed.g@turing.com>
+Date:   Wed Feb 4 23:43:06 2026 +0100
+
+    Initialize Android project, Add TP1
