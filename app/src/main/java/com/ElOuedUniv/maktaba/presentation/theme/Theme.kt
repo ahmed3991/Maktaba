@@ -9,35 +9,42 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = LightPink,
+    secondary = LightBlue,
+    tertiary = LightPink,
+    background = Color.DarkGray,
+    surface = Color.DarkGray,
+    onPrimary = SoftWhite,
+    onBackground = SoftWhite,
+    onSurface = SoftWhite,
+    onSurfaceVariant = SoftWhite.copy(alpha = 0.7f),
+    primaryContainer = LightPinkDark,
+    onPrimaryContainer = SoftWhite
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primary = LightPink,
+    secondary = LightBlue,
+    tertiary = LightPink,
+    background = SoftWhite,
+    surface = SoftWhite,
+    onPrimary = Color.DarkGray,
+    onBackground = Color.DarkGray,
+    onSurface = Color.DarkGray,
+    onSurfaceVariant = Color.DarkGray.copy(alpha = 0.7f),
+    primaryContainer = LightPink.copy(alpha = 0.2f),
+    onPrimaryContainer = Color.DarkGray
 )
 
 @Composable
 fun MaktabaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Set dynamicColor to false by default so our pastel theme always applies
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -45,13 +52,13 @@ fun MaktabaTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
 
     MaterialTheme(
         colorScheme = colorScheme,
+        shapes = Shapes,
         typography = Typography,
         content = content
     )
