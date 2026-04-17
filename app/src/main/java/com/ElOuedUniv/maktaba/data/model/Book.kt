@@ -4,7 +4,7 @@ data class Book(
     val isbn: String,
     val title: String,
     val nbPages: Int,
-    val imageUrl: String = "",
+    val imageRes: Int? = null,
     val progress: Int = 0
 )
 

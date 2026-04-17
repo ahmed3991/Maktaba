@@ -1,5 +1,6 @@
 package com.ElOuedUniv.maktaba.data.repository
 
+import com.ElOuedUniv.maktaba.R
 import com.ElOuedUniv.maktaba.data.model.Book
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -10,32 +11,42 @@ import javax.inject.Inject
 
 class BookRepositoryImpl @Inject constructor() : BookRepository {
 
-    private val _booksList = listOf(
-            Book(
-                isbn = "978-0132350884",
-                title = "Clean Code",
-                nbPages = 464
-            ),
-            Book(
+    private val _booksList = mutableListOf(
+        Book(
+            isbn = "978-0132350884",
+            title = "Clean Code",
+            nbPages = 464,
+            progress = 100,
+            imageRes = R.drawable.cleancode
+        ),
+        Book(
             isbn = "978-0201616224",
             title = "The Pragmatic Programmer",
-            nbPages = 352
-            ),
-           Book(
-           isbn = "978-0596007126",
-           title = "Head First Design Patterns",
-           nbPages = 694
-           ),
-          Book(
-          isbn = "978-0134757599",
-          title = "Refactoring",
-          nbPages = 448
-          ),
-          Book(
-          isbn = "978-0321356680",
-          title = "Effective Java",
-          nbPages = 416
-          )
+            nbPages = 352,
+            progress = 45,
+            imageRes = R.drawable.thepragmaticprogrammer
+        ),
+        Book(
+            isbn = "978-0596007126",
+            title = "Head First Design Patterns",
+            nbPages = 694,
+            progress = 10,
+            imageRes = R.drawable.headfirstdesignpatterns
+        ),
+        Book(
+            isbn = "978-0134757599",
+            title = "Refactoring",
+            nbPages = 448,
+            progress = 0,
+            imageRes = R.drawable.refactoring
+        ),
+        Book(
+            isbn = "978-0321356680",
+            title = "Effective Java",
+            nbPages = 416,
+            progress = 0,
+            imageRes = R.drawable.effectivejava
+        )
     )
 
     private val booksFlow = MutableSharedFlow<List<Book>>(replay = 1).apply {
