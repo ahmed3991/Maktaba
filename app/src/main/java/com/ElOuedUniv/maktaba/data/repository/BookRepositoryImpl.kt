@@ -1,10 +1,16 @@
 package com.ElOuedUniv.maktaba.data.repository
 
 import com.ElOuedUniv.maktaba.data.model.Book
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import javax.inject.Inject
 
-class BookRepositoryImpl : BookRepository {
+class BookRepositoryImpl @Inject constructor() : BookRepository {
 
-    private val booksList = listOf(
+    private val booksList = mutableListOf(
         Book(isbn = "978-0-13-235088-4", title = "Clean Code", nbPages = 464),
         Book(isbn = "978-0-13-595705-9", title = "The Pragmatic Programmer", nbPages = 352),
         Book(isbn = "978-0-201-63361-0", title = "Design Patterns", nbPages = 416),
@@ -16,13 +22,23 @@ class BookRepositoryImpl : BookRepository {
         Book(isbn = "978-1-491-90306-3", title = "Designing Data-Intensive Applications", nbPages = 616),
         Book(isbn = "978-1-61729-223-1", title = "Grokking Algorithms", nbPages = 256)
     )
+
+    private val booksFlow = MutableSharedFlow<List<Book>>(replay = 1).apply {
+        tryEmit(booksList.toList())
+    }
     
-    override fun getAllBooks(): List<Book> {
-        return booksList
+    override fun getAllBooks(): Flow<List<Book>> = flow {
+        delay(2000) // Simulate delay
+        emitAll(booksFlow)
     }
 
     override fun getBookByIsbn(isbn: String): Book? {
         return booksList.find { it.isbn == isbn }
+    }
+
+    override fun addBook(book: Book) {
+        booksList.add(book)
+        booksFlow.tryEmit(booksList.toList())
     }
 }
 
