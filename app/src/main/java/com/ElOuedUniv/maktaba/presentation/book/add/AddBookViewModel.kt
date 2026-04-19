@@ -21,16 +21,38 @@ class AddBookViewModel @Inject constructor(
         when (action) {
             is AddBookUiAction.OnTitleChange -> {
                 _uiState.update { it.copy(title = action.title) }
+                validateInputs()
             }
             is AddBookUiAction.OnIsbnChange -> {
                 _uiState.update { it.copy(isbn = action.isbn) }
+                validateInputs()
             }
             is AddBookUiAction.OnPagesChange -> {
                 _uiState.update { it.copy(nbPages = action.pages) }
+                validateInputs()
             }
             AddBookUiAction.OnAddClick -> {
-                addBook()
+                if (_uiState.value.isFormValid) {
+                    addBook()
+                }
             }
+        }
+    }
+
+    private fun validateInputs() {
+        val state = _uiState.value
+        val titleError = if (state.title.isBlank()) "Title cannot be empty" else null
+        val isbnError = if (state.isbn.length != 13 || !state.isbn.all { it.isDigit() }) "ISBN must be 13 digits" else null
+        val pagesInt = state.nbPages.toIntOrNull()
+        val nbPagesError = if (pagesInt == null || pagesInt <= 0) "Pages must be a positive number" else null
+
+        _uiState.update { 
+            it.copy(
+                titleError = titleError,
+                isbnError = isbnError,
+                nbPagesError = nbPagesError,
+                isFormValid = titleError == null && isbnError == null && nbPagesError == null
+            )
         }
     }
 

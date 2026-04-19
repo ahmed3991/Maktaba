@@ -11,11 +11,42 @@ import javax.inject.Inject
 class BookRepositoryImpl @Inject constructor() : BookRepository {
 
     private val _booksList = mutableListOf(
-        Book(isbn = "11111", title = "Clean Code", nbPages = 10),
-        Book(isbn = "22222", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "33333", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "44444", title = "Refactoring", nbPages = 0),
-        Book(isbn = "55555", title = "Head First Design Patterns", nbPages = 0)
+        Book(
+            isbn = "9780132350884", 
+            title = "Clean Code", 
+            nbPages = 464, 
+            imageUrl = "https://picsum.photos/id/1/300/450"
+        ),
+        Book(
+            isbn = "9780201616224", 
+            title = "Pragmatic Programmer", 
+            nbPages = 352, 
+            imageUrl = "https://picsum.photos/id/2/300/450"
+        ),
+        Book(
+            isbn = "9780596007126", 
+            title = "Head First Design Patterns", 
+            nbPages = 694, 
+            imageUrl = "https://picsum.photos/id/3/300/450"
+        ),
+        Book(
+            isbn = "9780134757599", 
+            title = "Refactoring", 
+            nbPages = 448, 
+            imageUrl = "https://picsum.photos/id/4/300/450"
+        ),
+        Book(
+            isbn = "9780134494166", 
+            title = "Clean Architecture", 
+            nbPages = 432, 
+            imageUrl = "https://picsum.photos/id/5/300/450"
+        ),
+        Book(
+            isbn = "9780137081073", 
+            title = "The Clean Coder", 
+            nbPages = 256, 
+            imageUrl = "https://picsum.photos/id/6/300/450"
+        )
     )
 
     private val booksFlow = MutableSharedFlow<List<Book>>(replay = 1).apply {
@@ -23,7 +54,7 @@ class BookRepositoryImpl @Inject constructor() : BookRepository {
     }
     
     override fun getAllBooks(): Flow<List<Book>> = flow {
-        delay(2000) // Simulate delay
+        delay(500)
         emitAll(booksFlow)
     }
 
