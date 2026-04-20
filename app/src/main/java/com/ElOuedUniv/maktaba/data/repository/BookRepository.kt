@@ -23,11 +23,16 @@ class BookRepository {
      * )
      */
     private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
+        Book(isbn = "9780132764094", title = "Clean Code", nbPages = 496),
+        Book(isbn = "9782322017225", title = "The Pragmatic Programmer", nbPages =540),
+        Book(isbn = "9780470758960", title = "Design Patterns", nbPages = 444),
+        Book(isbn = "9780596008741", title = "Refactoring", nbPages = 220),
+        Book(isbn = "9780596007126", title = "Head First Design Patterns", nbPages = 638)  ,
+        Book(isbn = "9781718502703", title = "Python Crash Course", nbPages = 552),
+        Book(isbn = "9780134171500", title = "Android Programming: The Big Nerd Ranch Guide", nbPages =  600),
+        Book(isbn = "9798421746188", title = "Database System Concepts", nbPages = 320),
+        Book(isbn = " 9781633438538", title = "Grokking Algorithms", nbPages = 320),
+        Book(isbn = "9780137909292", title = "The Hidden Language of Computer Hardware and Software", nbPages = 480),
     )
 
     /**
