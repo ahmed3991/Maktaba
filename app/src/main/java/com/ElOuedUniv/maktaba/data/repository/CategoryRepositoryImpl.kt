@@ -4,13 +4,44 @@ import com.ElOuedUniv.maktaba.data.model.Category
 
 class CategoryRepositoryImpl : CategoryRepository {
 
-    private val categoriesList = listOf<Category>()
-    
+    private val categoriesList = listOf<Category>(
+        Category(
+            id = "1",
+            name = "Programming",
+            description = "Books about software development and coding"
+        ),
+        Category(
+            id = "2",
+            name = "Algorithms",
+            description = "Books about algorithms and data structures"
+        ),
+        Category(
+            id = "3",
+            name = "Databases",
+            description = "Books about database design and management"
+        ),
+        Category(
+            id = "4",
+            name = "Mobile Development",
+            description = "Books about mobile development and designing applications"
+        ),
+        Category(
+            id = "5",
+            name = "Web Development",
+            description = "Books about web development"
+        ),
+        Category(
+            id = "6",
+            name = "Cybersecurity",
+            description = "Books about cybersecurity"
+        ),
+    )
+
     override fun getAllCategories(): List<Category> {
-        TODO("Not yet implemented")
+        return categoriesList
     }
 
     override fun getCategoryById(id: String): Category? {
-        TODO("Not yet implemented")
+        return categoriesList.find { it.id == id }
     }
 }
