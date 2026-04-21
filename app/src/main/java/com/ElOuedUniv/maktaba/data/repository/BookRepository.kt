@@ -10,4 +10,8 @@ interface BookRepository {
     fun getBookByIsbn(isbn: String): Book?
 
     fun addBook(book: Book)
+
+    fun searchBooksByTitle(query: String): List<Book>
+
+    fun getLongBooks(): List<Book>
 }
