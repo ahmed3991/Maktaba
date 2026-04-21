@@ -10,7 +10,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.ElOuedUniv.maktaba"
+        applicationId = "com.ElOuedUniv.maktabaTP2"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
