@@ -1,8 +1,10 @@
 package com.ElOuedUniv.maktaba.presentation.screens
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -10,23 +12,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.ElOuedUniv.maktaba.presentation.components.BookCoverArt
+import com.ElOuedUniv.maktaba.presentation.components.CircleActionButton
+import com.ElOuedUniv.maktaba.presentation.components.DreamyBackground
 import com.ElOuedUniv.maktaba.presentation.viewmodel.AddBookUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,108 +46,124 @@ fun AddBookScreen(
     onCancelClick: () -> Unit,
     onConfirmClick: () -> Unit
 ) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Add Book") },
-                navigationIcon = {
-                    IconButton(onClick = onCancelClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Cancel"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            )
-        }
-    ) { paddingValues ->
+    DreamyBackground(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
+            CircleActionButton(Icons.AutoMirrored.Filled.ArrowBack)
+            Text("Add New Book", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(
+                "Fill in the details to add a new book",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(180.dp)
-                    .clickable(onClick = onCoverClick),
-                shape = RoundedCornerShape(16.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    .height(250.dp)
+                    .clickable(onClick = onCoverClick)
+                    .border(
+                        width = 1.5.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                        shape = RoundedCornerShape(28.dp)
+                    ),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f))
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(20.dp),
-                    verticalArrangement = Arrangement.Center
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        text = if (uiState.imageUrl != null) "Cover selected" else "Add Cover Image",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                    BookCoverArt(
+                        imageUrl = uiState.imageUrl,
+                        title = uiState.title.ifBlank { "Add Cover Image" },
+                        modifier = Modifier
+                            .fillMaxWidth(0.62f)
+                            .weight(1f)
                     )
-                    Text(
-                        text = "Tap to simulate image selection",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        CircleActionButton(Icons.Default.Add, accent = true)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Add Cover Image", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("Tap to upload", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 }
             }
-
-            OutlinedTextField(
+            FancyInput(
                 value = uiState.title,
                 onValueChange = onTitleChanged,
-                label = { Text("Title") },
-                isError = uiState.titleError != null,
-                supportingText = {
-                    if (uiState.titleError != null) Text(uiState.titleError)
-                },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                label = "Title",
+                icon = Icons.Default.Book
             )
-
-            OutlinedTextField(
+            FancyInput(
                 value = uiState.isbn,
                 onValueChange = onIsbnChanged,
-                label = { Text("ISBN") },
-                isError = uiState.isbnError != null,
-                supportingText = {
-                    if (uiState.isbnError != null) Text(uiState.isbnError)
-                },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                label = "ISBN",
+                icon = Icons.Default.Numbers
             )
-
-            OutlinedTextField(
+            FancyInput(
                 value = uiState.pages,
                 onValueChange = onPagesChanged,
-                label = { Text("Pages") },
-                isError = uiState.pagesError != null,
-                supportingText = {
-                    if (uiState.pagesError != null) Text(uiState.pagesError)
-                },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                label = "Pages",
+                icon = Icons.AutoMirrored.Filled.MenuBook
             )
-
-            TextButton(
-                onClick = onCancelClick,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Cancel")
-            }
-
             Button(
                 onClick = onConfirmClick,
                 enabled = uiState.isFormValid && !uiState.isSaving,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(58.dp),
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text(if (uiState.isSaving) "Saving..." else "Confirm")
+                Text(
+                    if (uiState.isSaving) "Saving..." else "Confirm",
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
+            Text(
+                text = "Cancel",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .clickable(onClick = onCancelClick)
+            )
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FancyInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        leadingIcon = {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        singleLine = true
+    )
 }

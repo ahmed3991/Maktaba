@@ -11,15 +11,30 @@ import com.ElOuedUniv.maktaba.presentation.view.AddBookView
 import com.ElOuedUniv.maktaba.presentation.view.BookDetailsView
 import com.ElOuedUniv.maktaba.presentation.view.BookListView
 import com.ElOuedUniv.maktaba.presentation.view.CategoryListView
+import com.ElOuedUniv.maktaba.presentation.view.OnboardingView
 
 @Composable
-fun MaktabaNavGraph() {
+fun MaktabaNavGraph(
+    startDestination: String,
+    onCompleteOnboarding: () -> Unit
+) {
     val navController = rememberNavController()
 
     NavHost(
         navController = navController,
-        startDestination = Screen.BookList.route
+        startDestination = startDestination
     ) {
+        composable(Screen.Onboarding.route) {
+            OnboardingView(
+                onStartClick = {
+                    onCompleteOnboarding()
+                    navController.navigate(Screen.BookList.route) {
+                        popUpTo(Screen.Onboarding.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
         composable(Screen.BookList.route) {
             BookListView(
                 onBookClick = { isbn ->

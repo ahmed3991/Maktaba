@@ -1,9 +1,9 @@
 package com.ElOuedUniv.maktaba.di
 
 import com.ElOuedUniv.maktaba.data.repository.BookRepository
-import com.ElOuedUniv.maktaba.data.repository.BookRepositoryImpl
 import com.ElOuedUniv.maktaba.data.repository.CategoryRepository
-import com.ElOuedUniv.maktaba.data.repository.CategoryRepositoryImpl
+import com.ElOuedUniv.maktaba.data.repository.SupabaseBookRepositoryImpl
+import com.ElOuedUniv.maktaba.data.repository.SupabaseCategoryRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,13 +16,17 @@ object DataModule {
 
     @Provides
     @Singleton
-    fun provideBookRepository(): BookRepository {
-        return BookRepositoryImpl()
+    fun provideBookRepository(
+        repository: SupabaseBookRepositoryImpl
+    ): BookRepository {
+        return repository
     }
 
     @Provides
     @Singleton
-    fun provideCategoryRepository(): CategoryRepository {
-        return CategoryRepositoryImpl()
+    fun provideCategoryRepository(
+        repository: SupabaseCategoryRepositoryImpl
+    ): CategoryRepository {
+        return repository
     }
 }

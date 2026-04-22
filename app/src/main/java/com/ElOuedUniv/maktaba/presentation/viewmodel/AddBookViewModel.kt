@@ -46,9 +46,9 @@ class AddBookViewModel @Inject constructor(
                 }
             }
 
-            AddBookUiAction.OnCoverClick -> {
+            is AddBookUiAction.OnCoverSelected -> {
                 _uiState.update { current ->
-                    current.copy(imageUrl = current.imageUrl ?: "placeholder://cover")
+                    current.copy(imageUrl = action.uri)
                 }
             }
 
@@ -71,16 +71,27 @@ class AddBookViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true) }
-            addBookUseCase(
-                Book(
-                    isbn = current.isbn,
-                    title = current.title.trim(),
-                    nbPages = current.pages.toInt(),
-                    imageUrl = current.imageUrl
+            runCatching {
+                addBookUseCase(
+                    book = Book(
+                        isbn = current.isbn,
+                        title = current.title.trim(),
+                        nbPages = current.pages.toInt(),
+                        imageUrl = current.imageUrl
+                    ),
+                    localImageUri = current.imageUrl
                 )
-            )
-            _uiState.update { it.copy(isSaving = false) }
-            _uiEvent.emit(AddBookUiEvent.BookSaved)
+            }.onSuccess {
+                _uiState.update { it.copy(isSaving = false) }
+                _uiEvent.emit(AddBookUiEvent.BookSaved)
+            }.onFailure { throwable ->
+                _uiState.update { it.copy(isSaving = false) }
+                _uiEvent.emit(
+                    AddBookUiEvent.ShowMessage(
+                        throwable.message ?: "Unable to save the book right now."
+                    )
+                )
+            }
         }
     }
 

@@ -9,7 +9,7 @@ import com.ElOuedUniv.maktaba.data.repository.CategoryRepository
 class GetCategoriesUseCase(
     private val categoryRepository: CategoryRepository
 ) {
-    operator fun invoke(): List<Category> {
+    suspend operator fun invoke(): List<Category> {
         return categoryRepository.getAllCategories().sortedBy { it.name }
     }
 }

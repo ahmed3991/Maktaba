@@ -9,7 +9,7 @@ import com.ElOuedUniv.maktaba.data.repository.BookRepository
 class AddBookUseCase(
     private val bookRepository: BookRepository
 ) {
-    suspend operator fun invoke(book: Book) {
-        bookRepository.addBook(book)
+    suspend operator fun invoke(book: Book, localImageUri: String? = null) {
+        bookRepository.addBook(book, localImageUri)
     }
 }

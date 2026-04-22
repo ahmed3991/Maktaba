@@ -1,6 +1,8 @@
 package com.ElOuedUniv.maktaba.presentation.view
 
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -19,6 +21,11 @@ fun AddBookView(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        viewModel.onAction(AddBookUiAction.OnCoverSelected(uri?.toString()))
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
@@ -27,6 +34,9 @@ fun AddBookView(
                 AddBookUiEvent.BookSaved -> {
                     Toast.makeText(context, "Book added successfully", Toast.LENGTH_SHORT).show()
                     onBackClick()
+                }
+                is AddBookUiEvent.ShowMessage -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -37,7 +47,7 @@ fun AddBookView(
         onTitleChanged = { viewModel.onAction(AddBookUiAction.OnTitleChanged(it)) },
         onIsbnChanged = { viewModel.onAction(AddBookUiAction.OnIsbnChanged(it)) },
         onPagesChanged = { viewModel.onAction(AddBookUiAction.OnPagesChanged(it)) },
-        onCoverClick = { viewModel.onAction(AddBookUiAction.OnCoverClick) },
+        onCoverClick = { imagePickerLauncher.launch("image/*") },
         onCancelClick = { viewModel.onAction(AddBookUiAction.OnCancelClick) },
         onConfirmClick = { viewModel.onAction(AddBookUiAction.OnConfirmClick) }
     )

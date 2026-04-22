@@ -6,6 +6,6 @@ import com.ElOuedUniv.maktaba.data.model.Category
  * Repository contract for categories
  */
 interface CategoryRepository {
-    fun getAllCategories(): List<Category>
+    suspend fun getAllCategories(): List<Category>
     fun getCategoryById(id: String): Category?
 }
