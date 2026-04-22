@@ -3,18 +3,22 @@ package com.ElOuedUniv.maktaba.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ElOuedUniv.maktaba.data.model.Category
+import com.ElOuedUniv.maktaba.domain.usecase.GetCategoriesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class CategoryViewModel : ViewModel() {
+class CategoryViewModel(
+    private val getCategoriesUseCase: GetCategoriesUseCase
+) : ViewModel() {
 
+    // حالة تخزين قائمة الفئات
     private val _categories = MutableStateFlow<List<Category>>(emptyList())
-    val categories: StateFlow<List<Category>> = _categories.asStateFlow()
+    val categories: StateFlow<List<Category>> = _categories
 
+    // حالة التحميل (لإظهار دائرة الانتظار في الواجهة)
     private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    val isLoading: StateFlow<Boolean> = _isLoading
 
     init {
         loadCategories()
@@ -22,21 +26,17 @@ class CategoryViewModel : ViewModel() {
 
     private fun loadCategories() {
         viewModelScope.launch {
-            _isLoading.value = true
+            _isLoading.value = true // بدء التحميل
             try {
-                // TODO: Use GetCategoriesUseCase instead of dummy data
-                // val categoryList = getCategoriesUseCase()
-                // _categories.value = categoryList
-                
-                // Dummy data for demonstration
+                // استدعاء الـ Use Case لجلب البيانات من الـ Repository
+                val categoryList = getCategoriesUseCase()
+                _categories.value = categoryList
+            } catch (e: Exception) {
+                // في حال حدوث خطأ، نترك القائمة فارغة أو نتعامل مع الخطأ
                 _categories.value = emptyList()
             } finally {
-                _isLoading.value = false
+                _isLoading.value = false // إنهاء حالة التحميل في كل الأحوال
             }
         }
-    }
-
-    fun refreshCategories() {
-        loadCategories()
     }
 }
