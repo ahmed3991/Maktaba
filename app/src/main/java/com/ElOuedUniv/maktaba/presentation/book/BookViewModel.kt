@@ -89,7 +89,8 @@ class BookViewModel @Inject constructor(
                 addBook(
                     title = action.title,
                     isbn = action.isbn,
-                    nbPages = action.nbPages
+                    nbPages = action.nbPages,
+                    imageUrl = action.imageUrl
                 )
             }
 
@@ -127,13 +128,14 @@ class BookViewModel @Inject constructor(
      * On success, reloads the list and emits a BookAdded event.
      * On failure, emits a ShowToast event with the error.
      */
-    private fun addBook(title: String, isbn: String, nbPages: Int) {
+    private fun addBook(title: String, isbn: String, nbPages: Int, imageUrl: String?) {
         viewModelScope.launch {
             try {
                 val newBook = Book(
                     isbn = isbn,
                     title = title,
-                    nbPages = nbPages
+                    nbPages = nbPages,
+                    imageUrl = imageUrl
                 )
                 addBookUseCase(newBook)
 

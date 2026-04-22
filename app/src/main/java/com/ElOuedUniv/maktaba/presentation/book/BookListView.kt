@@ -1,12 +1,19 @@
 package com.ElOuedUniv.maktaba.presentation.book
 
-import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,61 +21,38 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
 import com.ElOuedUniv.maktaba.data.model.Book
 
-/**
- * Main screen displaying the list of books
- * Now uses the unified UiState pattern and dispatches Actions to the ViewModel.
- *
- * The viewModel is provided by Hilt via hiltViewModel() — no need to pass it manually!
- * hiltViewModel() automatically creates and scopes the ViewModel to the composable's lifecycle.
- *
- * @param viewModel The BookViewModel, automatically injected by Hilt via hiltViewModel()
- * @param onCategoriesClick Callback for navigating to the categories screen
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookListView(
     viewModel: BookViewModel = hiltViewModel(),
-    onCategoriesClick: () -> Unit
+    onBookClick: (String) -> Unit,
+    onCategoriesClick: () -> Unit,
+    onAddBookClick: () -> Unit
 ) {
-    // Collect the single UiState (Exercise 1)
     val uiState by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
 
-    // Collect one-time UI events (Exercise 3)
     LaunchedEffect(Unit) {
-        viewModel.uiEvent.collect { event ->
-            when (event) {
-                is BookUiEvent.ShowToast -> {
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
-                }
-                is BookUiEvent.BookAdded -> {
-                    Toast.makeText(
-                        context,
-                        "Book \"${event.bookTitle}\" added successfully!",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-                is BookUiEvent.NavigateBack -> {
-                    // Handle navigation if needed
-                }
-            }
-        }
+        viewModel.onAction(BookUiAction.OnRefresh)
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Maktaba - My Library") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ),
+                title = { 
+                    Text("MY LIBRARY", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) 
+                },
                 actions = {
                     IconButton(onClick = onCategoriesClick) {
                         Icon(
@@ -79,13 +63,11 @@ fun BookListView(
                 }
             )
         },
-        // Floating Action Button for adding a new book (Exercise 3)
         floatingActionButton = {
             FloatingActionButton(
-                onClick = {
-                    // Dispatch the OnAddBookClick action to the ViewModel
-                    viewModel.onAction(BookUiAction.OnAddBookClick)
-                }
+                onClick = onAddBookClick,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(
                     imageVector = Icons.Filled.Add,
@@ -109,55 +91,39 @@ fun BookListView(
                         modifier = Modifier.align(Alignment.Center)
                     )
                 } else {
-                    BookList(
+                    BookGrid(
                         books = uiState.books,
                         totalPages = uiState.totalPages,
+                        onBookClick = onBookClick,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
             }
         }
-
-        // Exercise 4: Show AddBookDialog when isAddingBook is true
-        if (uiState.isAddingBook) {
-            AddBookDialog(
-                onDismiss = {
-                    viewModel.onAction(BookUiAction.OnDismissAddBook)
-                },
-                onConfirm = { title, isbn, nbPages ->
-                    viewModel.onAction(
-                        BookUiAction.OnAddBookConfirm(
-                            title = title,
-                            isbn = isbn,
-                            nbPages = nbPages
-                        )
-                    )
-                }
-            )
-        }
     }
 }
 
-/**
- * Composable for displaying a list of books with a stats header
- */
 @Composable
-fun BookList(
+fun BookGrid(
     books: List<Book>,
     totalPages: Int,
+    onBookClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
         modifier = modifier,
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Bonus 1 & 2: Stats summary at the top
-        item {
+        // Stats summary spanning both columns
+        item(span = { GridItemSpan(maxLineSpan) }) {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer,
-                shape = MaterialTheme.shapes.medium
+                shape = RoundedCornerShape(16.dp),
+                shadowElevation = 2.dp
             ) {
                 Row(
                     modifier = Modifier
@@ -166,27 +132,19 @@ fun BookList(
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(text = "Books", style = MaterialTheme.typography.labelMedium)
                         Text(
-                            text = "📚",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Total Books: ${books.size}",
-                            style = MaterialTheme.typography.titleMedium,
+                            text = "${books.size}",
+                            style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(text = "Pages", style = MaterialTheme.typography.labelMedium)
                         Text(
-                            text = "📄",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Total Pages: $totalPages",
-                            style = MaterialTheme.typography.titleMedium,
+                            text = "$totalPages",
+                            style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
@@ -197,88 +155,134 @@ fun BookList(
 
         // Book items
         items(books) { book ->
-            BookItem(book = book)
+            BookCard(book = book, onClick = { onBookClick(book.isbn) })
         }
     }
 }
 
-/**
- * Composable for displaying a single book item
- */
 @Composable
-fun BookItem(book: Book) {
+fun BookCard(book: Book, onClick: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            if (book.imageUrl != null) {
+                AsyncImage(
+                    model = book.imageUrl,
+                    contentDescription = book.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(0.75f)
+                        .clip(RoundedCornerShape(4.dp))
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(0.75f)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(4.dp))
+                        .padding(8.dp),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Text(
+                        text = book.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 16.dp)
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(12.dp))
+            
             Text(
                 text = book.title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // Meta row for ISBN & Status
+            val isFinished = book.nbPages % 2 == 0 // Mock logic for design purposes
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "ISBN:",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = if (book.isbn.isEmpty()) "Not set" else book.isbn,
-                        style = MaterialTheme.typography.bodyMedium
+                        text = book.isbn,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                Column(horizontalAlignment = Alignment.End) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Pages:",
-                        style = MaterialTheme.typography.bodySmall,
+                        text = "Status:",
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Text(
-                        text = if (book.nbPages == 0) "Not set" else "${book.nbPages}",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = if (isFinished) "Finished" else "Reading",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1
+                        )
+                        Icon(
+                            imageVector = if (isFinished) Icons.Filled.Check else Icons.Filled.Info,
+                            contentDescription = null,
+                            modifier = Modifier.size(12.dp),
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-/**
- * Composable for displaying empty state message
- */
 @Composable
 fun EmptyBooksMessage(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "📚",
-            style = MaterialTheme.typography.displayLarge
+        Icon(
+            imageVector = Icons.Filled.Info,
+            contentDescription = null,
+            modifier = Modifier.size(64.dp),
+            tint = MaterialTheme.colorScheme.outline
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "No books in your library",
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Tap the + button to add a new book",
-            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

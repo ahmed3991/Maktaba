@@ -1,5 +1,6 @@
 package com.ElOuedUniv.maktaba.data.repository
 
+import com.ElOuedUniv.maktaba.R
 import com.ElOuedUniv.maktaba.data.model.Category
 
 /**
@@ -19,27 +20,32 @@ class CategoryRepositoryImpl : CategoryRepository {
         Category(
             id = "1",
             name = "Programming",
-            description = "Books about software development and coding"
+            description = "Books about software development and coding",
+            iconRes = R.drawable.ic_cat_programming
         ),
         Category(
             id = "2",
             name = "Algorithms",
-            description = "Books about algorithms and data structures"
+            description = "Books about algorithms and data structures",
+            iconRes = R.drawable.ic_cat_algorithms
         ),
         Category(
             id = "3",
             name = "Databases",
-            description = "Books about database design and management"
+            description = "Books about database design and management",
+            iconRes = R.drawable.ic_cat_databases
         ),
         Category(
             id = "4",
             name = "Computer Networks",
-            description = "Books about networking protocols and architecture"
+            description = "Books about networking protocols and architecture",
+            iconRes = R.drawable.ic_cat_networks
         ),
         Category(
             id = "5",
             name = "Operating Systems",
-            description = "Books about OS concepts and system programming"
+            description = "Books about OS concepts and system programming",
+            iconRes = R.drawable.ic_cat_os
         )
     )
 

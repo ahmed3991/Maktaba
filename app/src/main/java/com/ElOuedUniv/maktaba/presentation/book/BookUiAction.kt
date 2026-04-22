@@ -24,7 +24,8 @@ sealed interface BookUiAction {
     data class OnAddBookConfirm(
         val title: String,
         val isbn: String,
-        val nbPages: Int
+        val nbPages: Int,
+        val imageUrl: String?
     ) : BookUiAction
 
     /** User triggered a refresh of the book list */

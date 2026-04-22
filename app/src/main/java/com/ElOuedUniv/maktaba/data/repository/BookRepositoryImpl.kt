@@ -23,19 +23,17 @@ class BookRepositoryImpl : BookRepository {
      * In a real app, this data would come from a database or API
      */
     private val booksList = mutableListOf(
-        // --- Original 5 books (Exercise 1) ---
-        Book(isbn = "978-0-13-235088-4", title = "Clean Code", nbPages = 464),
-        Book(isbn = "978-0-13-595705-9", title = "The Pragmatic Programmer", nbPages = 352),
-        Book(isbn = "978-0-201-63361-0", title = "Design Patterns", nbPages = 416),
-        Book(isbn = "978-0-13-475759-9", title = "Refactoring", nbPages = 448),
-        Book(isbn = "978-0-596-00712-6", title = "Head First Design Patterns", nbPages = 692),
+        Book(isbn = "978-0-13-235088-4", title = "Clean Code", nbPages = 464, imageUrl = "android.resource://com.ElOuedUniv.maktaba/drawable/book_clean_code"),
+        Book(isbn = "978-0-13-595705-9", title = "The Pragmatic Programmer", nbPages = 352, imageUrl = "android.resource://com.ElOuedUniv.maktaba/drawable/book_pragmatic"),
+        Book(isbn = "978-0-201-63361-0", title = "Design Patterns", nbPages = 416, imageUrl = "android.resource://com.ElOuedUniv.maktaba/drawable/book_design_patterns"),
+        Book(isbn = "978-0-13-475759-9", title = "Refactoring", nbPages = 448, imageUrl = "android.resource://com.ElOuedUniv.maktaba/drawable/book_refactoring"),
+        Book(isbn = "978-0-596-00712-6", title = "Head First Design Patterns", nbPages = 692, imageUrl = "android.resource://com.ElOuedUniv.maktaba/drawable/book_head_first"),
 
-        // --- 5 new books (Exercise 2) ---
-        Book(isbn = "978-0-262-04630-5", title = "Introduction to Algorithms", nbPages = 1312),
-        Book(isbn = "978-1-617-29329-0", title = "Kotlin in Action", nbPages = 360),
-        Book(isbn = "978-0-13-359414-0", title = "Computer Networking: A Top-Down Approach", nbPages = 864),
-        Book(isbn = "978-1-119-80036-1", title = "Operating System Concepts", nbPages = 1040),
-        Book(isbn = "978-0-078-02215-9", title = "Database System Concepts", nbPages = 1376)
+        Book(isbn = "978-0-262-04630-5", title = "Introduction to Algorithms", nbPages = 1312, imageUrl = "android.resource://com.ElOuedUniv.maktaba/drawable/book_algorithms"),
+        Book(isbn = "978-1-617-29329-0", title = "Kotlin in Action", nbPages = 360, imageUrl = "android.resource://com.ElOuedUniv.maktaba/drawable/book_kotlin"),
+        Book(isbn = "978-0-13-359414-0", title = "Computer Networking: A Top-Down Approach", nbPages = 864, imageUrl = "android.resource://com.ElOuedUniv.maktaba/drawable/book_networking"),
+        Book(isbn = "978-1-119-80036-1", title = "Operating System Concepts", nbPages = 1040, imageUrl = "android.resource://com.ElOuedUniv.maktaba/drawable/book_os"),
+        Book(isbn = "978-0-078-02215-9", title = "Database System Concepts", nbPages = 1376, imageUrl = "android.resource://com.ElOuedUniv.maktaba/drawable/book_database")
     )
 
     /**

@@ -40,19 +40,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaktabaTheme {
-                var showCategories by remember { mutableStateOf(false) }
-
-                if (showCategories) {
-                    // hiltViewModel() is called inside CategoryListScreen by default
-                    CategoryListScreen(
-                        onBackClick = { showCategories = false }
-                    )
-                } else {
-                    // hiltViewModel() is called inside BookListView by default
-                    BookListView(
-                        onCategoriesClick = { showCategories = true }
-                    )
-                }
+                val navController = androidx.navigation.compose.rememberNavController()
+                com.ElOuedUniv.maktaba.presentation.navigation.NavGraph(navController = navController)
             }
         }
     }
