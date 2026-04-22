@@ -3,6 +3,8 @@ package com.ElOuedUniv.maktaba.presentation.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -20,10 +22,12 @@ import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookListScreen(
-    viewModel: BookViewModel
+    viewModel: BookViewModel,
+    onCategoriesClick: () -> Unit
 ) {
     val books by viewModel.books.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    val totalPages by viewModel.totalPages.collectAsState()
 
     Scaffold(
         topBar = {
@@ -32,7 +36,15 @@ fun BookListScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                ),
+                actions = {
+                    IconButton(onClick = onCategoriesClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.List,
+                            contentDescription = "Categories"
+                        )
+                    }
+                }
             )
         }
     ) { paddingValues ->
@@ -53,6 +65,7 @@ fun BookListScreen(
                 } else {
                     BookList(
                         books = books,
+                        totalPages = totalPages,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -62,11 +75,12 @@ fun BookListScreen(
 }
 
 /**
- * Composable for displaying a list of books
+ * Composable for displaying a list of books with a stats header
  */
 @Composable
 fun BookList(
     books: List<Book>,
+    totalPages: Int,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -74,6 +88,50 @@ fun BookList(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Bonus 1 & 2: Stats summary at the top
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "📚",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Total Books: ${books.size}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "📄",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Total Pages: $totalPages",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
+            }
+        }
+
+        // Book items
         items(books) { book ->
             BookItem(book = book)
         }
