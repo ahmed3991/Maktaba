@@ -20,6 +20,9 @@ fun BookListView(
         uiState = uiState,
         onBookClick = onBookClick,
         onAddBookClick = onAddBookClick,
-        onCategoriesClick = onCategoriesClick
+        onCategoriesClick = onCategoriesClick,
+        onSearchClick = viewModel::toggleSearch,
+        onSearchQueryChanged = viewModel::onSearchQueryChanged,
+        onFilterSelected = viewModel::onFilterSelected
     )
 }

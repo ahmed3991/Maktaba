@@ -2,6 +2,7 @@ package com.ElOuedUniv.maktaba.presentation.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +18,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
@@ -27,6 +27,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,14 +51,18 @@ fun BookListScreen(
     uiState: BookUiState,
     onBookClick: (String) -> Unit,
     onAddBookClick: () -> Unit,
-    onCategoriesClick: () -> Unit
+    onCategoriesClick: () -> Unit,
+    onSearchClick: () -> Unit,
+    onSearchQueryChanged: (String) -> Unit,
+    onFilterSelected: (String) -> Unit
 ) {
     Scaffold(
         containerColor = Color.Transparent,
         bottomBar = {
             BottomNavBar(
                 selected = "library",
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                onCategoriesClick = onCategoriesClick
             )
         }
     ) { paddingValues ->
@@ -74,9 +79,23 @@ fun BookListScreen(
             ) {
                 HeaderSection(
                     booksCount = uiState.books.size,
-                    onAddBookClick = onAddBookClick
+                    onAddBookClick = onAddBookClick,
+                    onSearchClick = onSearchClick
                 )
-                FilterRow()
+                if (uiState.isSearchVisible) {
+                    OutlinedTextField(
+                        value = uiState.searchQuery,
+                        onValueChange = onSearchQueryChanged,
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("Search by title, author, or ISBN") },
+                        shape = RoundedCornerShape(22.dp)
+                    )
+                }
+                FilterRow(
+                    selectedFilter = uiState.selectedFilter,
+                    onFilterSelected = onFilterSelected
+                )
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     contentPadding = PaddingValues(bottom = 12.dp),
@@ -100,7 +119,8 @@ fun BookListScreen(
 @Composable
 private fun HeaderSection(
     booksCount: Int,
-    onAddBookClick: () -> Unit
+    onAddBookClick: () -> Unit,
+    onSearchClick: () -> Unit
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -109,7 +129,7 @@ private fun HeaderSection(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Good morning, Sara 🌸",
+                text = "Good morning, Sara",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -125,27 +145,35 @@ private fun HeaderSection(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CircleActionButton(icon = Icons.Default.Search)
-            Box(modifier = Modifier.clickable(onClick = onAddBookClick)) {
-                CircleActionButton(
-                    icon = Icons.Default.Add,
-                    accent = true
-                )
-            }
+            CircleActionButton(
+                icon = Icons.Default.Search,
+                onClick = onSearchClick
+            )
+            CircleActionButton(
+                icon = Icons.Default.Add,
+                accent = true,
+                onClick = onAddBookClick
+            )
         }
     }
 }
 
 @Composable
-private fun FilterRow() {
+private fun FilterRow(
+    selectedFilter: String,
+    onFilterSelected: (String) -> Unit
+) {
     Row(
         modifier = Modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        FilterChip("All", true)
-        FilterChip("Reading", false)
-        FilterChip("Finished", false)
-        FilterChip("Planned", false)
+        listOf("All", "Reading", "Finished", "Planned").forEach { filter ->
+            FilterChip(
+                text = filter,
+                selected = selectedFilter == filter,
+                onClick = { onFilterSelected(filter) }
+            )
+        }
     }
 }
 

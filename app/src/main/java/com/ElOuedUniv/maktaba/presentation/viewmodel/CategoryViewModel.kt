@@ -11,9 +11,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/**
- * ViewModel for managing category-related UI state
- */
 @HiltViewModel
 class CategoryViewModel @Inject constructor(
     private val getCategoriesUseCase: GetCategoriesUseCase
@@ -25,6 +22,11 @@ class CategoryViewModel @Inject constructor(
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    private var allCategories: List<Category> = emptyList()
+
     init {
         loadCategories()
     }
@@ -33,8 +35,8 @@ class CategoryViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                val categoryList = getCategoriesUseCase()
-                _categories.value = categoryList
+                allCategories = getCategoriesUseCase()
+                _categories.value = filterCategories(allCategories, _searchQuery.value)
             } finally {
                 _isLoading.value = false
             }
@@ -47,5 +49,22 @@ class CategoryViewModel @Inject constructor(
 
     fun getCategoryById(id: String): Category? {
         return categories.value.find { it.id == id }
+    }
+
+    fun onSearchQueryChanged(query: String) {
+        _searchQuery.value = query
+        _categories.value = filterCategories(allCategories, query)
+    }
+
+    fun clearSearch() {
+        onSearchQueryChanged("")
+    }
+
+    private fun filterCategories(categories: List<Category>, query: String): List<Category> {
+        if (query.isBlank()) return categories
+        return categories.filter { category ->
+            category.name.contains(query, ignoreCase = true) ||
+                category.description.contains(query, ignoreCase = true)
+        }
     }
 }

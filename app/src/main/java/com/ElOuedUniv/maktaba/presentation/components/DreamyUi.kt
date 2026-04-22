@@ -2,6 +2,7 @@ package com.ElOuedUniv.maktaba.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,11 +85,13 @@ fun DreamyBackground(
 fun CircleActionButton(
     icon: ImageVector,
     modifier: Modifier = Modifier,
-    accent: Boolean = false
+    accent: Boolean = false,
+    onClick: (() -> Unit)? = null
 ) {
     Box(
         modifier = modifier
             .clip(CircleShape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .background(
                 if (accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
             )
@@ -109,10 +112,15 @@ fun CircleActionButton(
 }
 
 @Composable
-fun FilterChip(text: String, selected: Boolean) {
+fun FilterChip(
+    text: String,
+    selected: Boolean,
+    onClick: (() -> Unit)? = null
+) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(22.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .background(
                 if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
             )
@@ -132,7 +140,12 @@ fun FilterChip(text: String, selected: Boolean) {
 }
 
 @Composable
-fun BottomNavBar(selected: String, modifier: Modifier = Modifier) {
+fun BottomNavBar(
+    selected: String,
+    modifier: Modifier = Modifier,
+    onLibraryClick: (() -> Unit)? = null,
+    onCategoriesClick: (() -> Unit)? = null
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
@@ -147,8 +160,8 @@ fun BottomNavBar(selected: String, modifier: Modifier = Modifier) {
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceAround
         ) {
-            BottomNavItem("Library", Icons.Default.AutoStories, selected == "library")
-            BottomNavItem("Categories", Icons.Default.Category, selected == "categories")
+            BottomNavItem("Library", Icons.Default.AutoStories, selected == "library", onLibraryClick)
+            BottomNavItem("Categories", Icons.Default.Category, selected == "categories", onCategoriesClick)
             BottomNavItem("Stats", Icons.Default.BarChart, selected == "stats")
             BottomNavItem("Profile", Icons.Default.PersonOutline, selected == "profile")
         }
@@ -156,8 +169,14 @@ fun BottomNavBar(selected: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun BottomNavItem(label: String, icon: ImageVector, selected: Boolean) {
+private fun BottomNavItem(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: (() -> Unit)? = null
+) {
     Column(
+        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {

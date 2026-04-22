@@ -21,6 +21,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -45,6 +46,7 @@ fun CategoryListView(
 ) {
     val categories by viewModel.categories.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
 
     DreamyBackground(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -67,10 +69,27 @@ fun CategoryListView(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(modifier = Modifier.clip(CircleShape)) { CircleActionButton(Icons.AutoMirrored.Filled.ArrowBack) }
-                    CircleActionButton(Icons.Default.Search)
+                    Box(modifier = Modifier.clip(CircleShape)) {
+                        CircleActionButton(
+                            icon = Icons.AutoMirrored.Filled.ArrowBack,
+                            onClick = onBackClick
+                        )
+                    }
+                    CircleActionButton(
+                        icon = Icons.Default.Search,
+                        onClick = { if (searchQuery.isNotBlank()) viewModel.clearSearch() }
+                    )
                 }
             }
+
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = viewModel::onSearchQueryChanged,
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("Search categories") },
+                shape = RoundedCornerShape(22.dp)
+            )
 
             if (isLoading) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -88,7 +107,10 @@ fun CategoryListView(
                 }
             }
 
-            BottomNavBar(selected = "categories")
+            BottomNavBar(
+                selected = "categories",
+                onLibraryClick = onBackClick
+            )
         }
     }
 }
@@ -137,7 +159,7 @@ private fun CategoryCard(category: Category) {
                 )
             }
             Text(
-                "›",
+                ">",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
