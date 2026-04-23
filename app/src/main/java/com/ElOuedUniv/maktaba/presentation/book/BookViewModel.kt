@@ -40,9 +40,7 @@ class BookViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Exercise 3 - Handle UI Actions
-     */
+
     fun onAction(action: BookUiAction) {
         when (action) {
             BookUiAction.RefreshBooks -> refreshBooks()
@@ -54,9 +52,14 @@ class BookViewModel @Inject constructor(
             }
             is BookUiAction.OnAddBookConfirm -> {
                 val newBook = Book(
+
                     isbn = action.isbn,
                     title = action.title,
-                    nbPages = action.nbPages
+                    nbPages = action.nbPages,
+                    status = action.status,
+                    description = action.description,
+                    pagesRead = action.pagesRead
+
                 )
                 addBookUseCase(newBook)
                 _uiState.update { it.copy(isAddingBook = false) }

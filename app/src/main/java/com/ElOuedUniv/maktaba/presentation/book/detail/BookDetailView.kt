@@ -10,7 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.rememberAsyncImagePainter
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookDetailView(
@@ -36,13 +38,37 @@ fun BookDetailView(
                 CircularProgressIndicator()
             } else if (uiState.book != null) {
                 val book = uiState.book!!
+                if (!book.imageUrl.isNullOrEmpty()) {
+                    Image(
+                        painter = rememberAsyncImagePainter(book.imageUrl),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(300.dp),
+
+                    )
+
+                }
+
                 Text(text = book.title, style = MaterialTheme.typography.headlineMedium)
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(9.dp))
                 Text(text = "ISBN: ${book.isbn}")
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(text = "Pages: ${book.nbPages}")
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("Status: ${book.status}")
                 Spacer(modifier = Modifier.height(16.dp))
-                Text(text = "Detailed info and front page will be implemented here.")
+
+                val progress = book.pagesRead.toFloat() / book.nbPages
+
+                Text("Reading Progress")
+
+                LinearProgressIndicator(
+                    progress = progress,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Text("${(progress * 100).toInt()}%")
             } else if (uiState.errorMessage != null) {
                 Text(text = uiState.errorMessage!!, color = MaterialTheme.colorScheme.error)
             } else {

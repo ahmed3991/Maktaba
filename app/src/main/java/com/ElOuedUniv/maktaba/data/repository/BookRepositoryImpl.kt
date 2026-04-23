@@ -11,11 +11,56 @@ import javax.inject.Inject
 class BookRepositoryImpl @Inject constructor() : BookRepository {
 
     private val _booksList = mutableListOf(
-        Book(isbn = "11111", title = "Clean Code", nbPages = 10),
-        Book(isbn = "22222", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "33333", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "44444", title = "Refactoring", nbPages = 0),
-        Book(isbn = "55555", title = "Head First Design Patterns", nbPages = 0)
+        Book(
+
+            isbn = "1254731212423",
+            title = "Clean Code",
+            nbPages = 50,
+            imageUrl = "https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg",
+            status = "Reading",
+            description = "...",
+            pagesRead = 6
+        ),
+        Book(
+
+            isbn = "1478523691234",
+            title = "The Pragmatic Programmer",
+            nbPages = 320,
+            imageUrl = "https://covers.openlibrary.org/b/isbn/9780201616224-L.jpg",
+            status = "Finished",
+            description = "...",
+            pagesRead =320
+        ),
+        Book(
+
+            isbn = "1782453861254",
+            title = "Design Patterns",
+            nbPages = 200,
+            imageUrl = "https://covers.openlibrary.org/b/isbn/9780201633610-L.jpg",
+            status = "Reading",
+            description = "...",
+            pagesRead = 80
+        ),
+        Book(
+
+            isbn = "1234567894029",
+            title = "Refactoring",
+            nbPages = 190,
+            imageUrl = "https://covers.openlibrary.org/b/isbn/9780201485677-L.jpg",
+            status = "Reading",
+            description = "...",
+            pagesRead = 20
+        ),
+        Book(
+
+            isbn = "1478963258526",
+            title = "Head First Design Patterns",
+            nbPages = 400,
+            imageUrl = "https://m.media-amazon.com/images/I/91quawUTiVL._AC_UY327_FMwebp_QL65_.jpg",
+            status = "Finished",
+            description = "...",
+            pagesRead = 400
+        )
     )
 
     private val booksFlow = MutableSharedFlow<List<Book>>(replay = 1).apply {

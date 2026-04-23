@@ -1,5 +1,6 @@
 package com.ElOuedUniv.maktaba.presentation.book
 
+import android.R
 import com.ElOuedUniv.maktaba.data.model.Book
 
 /**
@@ -10,5 +11,5 @@ sealed interface BookUiAction {
     object RefreshBooks : BookUiAction
     object OnAddBookClick : BookUiAction
     object OnDismissAddBook : BookUiAction
-    data class OnAddBookConfirm(val title: String, val isbn: String, val nbPages: Int) : BookUiAction
+    data class OnAddBookConfirm(val title: String, val isbn: String, val nbPages: Int ,val status:String,val description:String,val pagesRead:Int) : BookUiAction
 }
