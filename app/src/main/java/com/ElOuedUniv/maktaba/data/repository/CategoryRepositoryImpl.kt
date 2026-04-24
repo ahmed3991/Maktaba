@@ -13,18 +13,21 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
     private val _categoriesList = listOf(
         Category(
             id = "1",
-            name = "Programming",
-            description = "Books about software development and coding"
+            name = "Software Engineering",
+            description = "Best practices, clean code, and refactoring",
+            imageUrl = "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&q=80&w=2070"
         ),
         Category(
             id = "2",
-            name = "Algorithms",
-            description = "Books about algorithms and data structures"
+            name = "Mobile Development",
+            description = "Android, Kotlin, and Compose development",
+            imageUrl = "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&q=80&w=2070"
         ),
         Category(
             id = "3",
-            name = "Databases",
-            description = "Books about database design and management"
+            name = "Computer Science",
+            description = "Algorithms, data structures, and theory",
+            imageUrl = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=2070"
         )
     )
 
@@ -33,7 +36,7 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
     }
     
     override fun getAllCategories(): Flow<List<Category>> = flow {
-        delay(2000) // Simulate delay
+        delay(1000)
         emitAll(categoriesFlow)
     }
 
