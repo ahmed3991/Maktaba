@@ -1,15 +1,12 @@
 package com.ElOuedUniv.maktaba.data.model
 
-/**
- * Book data model
- * Represents a book in the library
- *
- * @property isbn International Standard Book Number (unique identifier)
- * @property title Book title
- * @property nbPages Number of pages in the book
- */
 data class Book(
     val isbn: String,
     val title: String,
-    val nbPages: Int
+    val nbPages: Int = 0,
+    val status: String = "Not Started",
+    val pagesRead: Int = 0,
+    val imageUrl: String? = null,
+    val category: String = "General",
+    val progress: Int = 0
 )
