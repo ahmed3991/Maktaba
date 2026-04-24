@@ -18,7 +18,7 @@ class BookRepositoryImpl @Inject constructor() : BookRepository {
             nbPages = 50,
             imageUrl = "https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg",
             status = "Reading",
-            description = "...",
+            description = "A guide to writing clean, readable, and maintainable code.",
             pagesRead = 6
         ),
         Book(
@@ -28,7 +28,7 @@ class BookRepositoryImpl @Inject constructor() : BookRepository {
             nbPages = 320,
             imageUrl = "https://covers.openlibrary.org/b/isbn/9780201616224-L.jpg",
             status = "Finished",
-            description = "...",
+            description = "Improves coding and software development skills.",
             pagesRead =320
         ),
         Book(
@@ -38,17 +38,17 @@ class BookRepositoryImpl @Inject constructor() : BookRepository {
             nbPages = 200,
             imageUrl = "https://covers.openlibrary.org/b/isbn/9780201633610-L.jpg",
             status = "Reading",
-            description = "...",
+            description = "Explains reusable solutions to common software design problems.",
             pagesRead = 80
         ),
         Book(
 
-            isbn = "1234567894029",
+            isbn = "1234567890521",
             title = "Refactoring",
             nbPages = 190,
             imageUrl = "https://covers.openlibrary.org/b/isbn/9780201485677-L.jpg",
             status = "Reading",
-            description = "...",
+            description = "Improving existing code without changing its behavior.",
             pagesRead = 20
         ),
         Book(
@@ -58,7 +58,7 @@ class BookRepositoryImpl @Inject constructor() : BookRepository {
             nbPages = 400,
             imageUrl = "https://m.media-amazon.com/images/I/91quawUTiVL._AC_UY327_FMwebp_QL65_.jpg",
             status = "Finished",
-            description = "...",
+            description = "Learn design patterns in a simple and visual way.",
             pagesRead = 400
         )
     )

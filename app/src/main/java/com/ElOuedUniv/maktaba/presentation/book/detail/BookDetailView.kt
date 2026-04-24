@@ -58,7 +58,11 @@ fun BookDetailView(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text("Status: ${book.status}")
                 Spacer(modifier = Modifier.height(16.dp))
-
+                Text(
+                    text = book.description,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.height(4.dp))
                 val progress = book.pagesRead.toFloat() / book.nbPages
 
                 Text("Reading Progress")
