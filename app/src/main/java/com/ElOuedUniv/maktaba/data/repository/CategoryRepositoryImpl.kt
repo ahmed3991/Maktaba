@@ -1,5 +1,9 @@
 package com.ElOuedUniv.maktaba.data.repository
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Storage
 import com.ElOuedUniv.maktaba.data.model.Category
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -14,17 +18,23 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
         Category(
             id = "1",
             name = "Programming",
-            description = "Books about software development and coding"
+            description = "Books about software development and coding",
+            icon = Icons.Default.Memory,
+            color = "#E3F2FD" // Soft Blue
         ),
         Category(
             id = "2",
             name = "Algorithms",
-            description = "Books about algorithms and data structures"
+            description = "Books about algorithms and data structures",
+            icon = Icons.Default.AccountTree,
+            color = "#E8F5E9" // Soft Green
         ),
         Category(
             id = "3",
             name = "Databases",
-            description = "Books about database design and management"
+            description = "Books about database design and management",
+            icon = Icons.Default.Storage,
+            color = "#FFF3E0" // Soft Orange
         )
     )
 
@@ -33,7 +43,7 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
     }
     
     override fun getAllCategories(): Flow<List<Category>> = flow {
-        delay(2000) // Simulate delay
+        delay(1000) // Lower delay
         emitAll(categoriesFlow)
     }
 

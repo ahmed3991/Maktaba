@@ -40,9 +40,6 @@ class BookViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Exercise 3 - Handle UI Actions
-     */
     fun onAction(action: BookUiAction) {
         when (action) {
             BookUiAction.RefreshBooks -> refreshBooks()
@@ -51,6 +48,9 @@ class BookViewModel @Inject constructor(
             }
             BookUiAction.OnDismissAddBook -> {
                 _uiState.update { it.copy(isAddingBook = false) }
+            }
+            is BookUiAction.OnChangeGridColumns -> {
+                _uiState.update { it.copy(gridColumnCount = action.count) }
             }
             is BookUiAction.OnAddBookConfirm -> {
                 val newBook = Book(
