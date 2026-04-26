@@ -1,25 +1,25 @@
 package com.ElOuedUniv.maktaba.presentation.book.add
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddPhotoAlternate
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,6 +30,15 @@ fun AddBookView(
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
 
+    var imageUri by remember { mutableStateOf<Uri?>(null) }
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        imageUri = uri
+        viewModel.onAction(AddBookUiAction.OnImageSelected(uri?.toString()))
+    }
+
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
             onBackClick()
@@ -39,35 +48,33 @@ fun AddBookView(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { 
+                title = {
                     Text(
-                        "ADD BOOK", 
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 2.sp
-                        )
-                    ) 
+                        text = "ADD BOOK",
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp
+                    )
                 },
                 navigationIcon = {
-                    TextButton(onClick = onBackClick) {
-                        Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(
+                        onClick = onBackClick,
+                        enabled = !uiState.isLoading
+                    ) {
+                        Text("Cancel")
                     }
                 },
                 actions = {
                     TextButton(
                         onClick = { viewModel.onAction(AddBookUiAction.OnAddClick) },
-                        enabled = uiState.isFormValid
+                        enabled = !uiState.isLoading
                     ) {
-                        val color = if (uiState.isFormValid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                        Text("Confirm", fontWeight = FontWeight.Bold, color = color)
+                        Text("Confirm")
                     }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                }
             )
         }
     ) { padding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -76,96 +83,117 @@ fun AddBookView(
                 .verticalScroll(scrollState)
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Add Cover Image Placeholder
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(200.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                ),
-                onClick = { /* Simulation: Pick image */ }
+                onClick = {
+                    if (!uiState.isLoading) {
+                        launcher.launch("image/*")
+                    }
+                }
             ) {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AddPhotoAlternate,
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                if (imageUri != null) {
+                    AsyncImage(
+                        model = imageUri,
+                        contentDescription = "Selected book cover",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        "ADD COVER IMAGE",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                } else {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                imageVector = Icons.Default.AddPhotoAlternate,
+                                contentDescription = null
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "ADD COVER IMAGE",
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
             }
 
-            // Input Fields
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                OutlinedTextField(
-                    value = uiState.title,
-                    onValueChange = { viewModel.onAction(AddBookUiAction.OnTitleChange(it)) },
-                    label = { Text("Book Title") },
-                    placeholder = { Text("e.g. Clean Code") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    isError = uiState.titleError != null,
-                    supportingText = { uiState.titleError?.let { Text(it) } }
-                )
+            OutlinedTextField(
+                value = uiState.title,
+                onValueChange = {
+                    viewModel.onAction(AddBookUiAction.OnTitleChange(it))
+                },
+                label = { Text("Title") },
+                modifier = Modifier.fillMaxWidth(),
+                isError = uiState.titleError != null,
+                supportingText = {
+                    uiState.titleError?.let { Text(it) }
+                },
+                enabled = !uiState.isLoading
+            )
 
-                OutlinedTextField(
-                    value = uiState.isbn,
-                    onValueChange = { viewModel.onAction(AddBookUiAction.OnIsbnChange(it)) },
-                    label = { Text("ISBN") },
-                    placeholder = { Text("e.g. 9780132350884") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    isError = uiState.isbnError != null,
-                    supportingText = { uiState.isbnError?.let { Text(it) } }
-                )
+            OutlinedTextField(
+                value = uiState.isbn,
+                onValueChange = {
+                    viewModel.onAction(AddBookUiAction.OnIsbnChange(it))
+                },
+                label = { Text("ISBN") },
+                modifier = Modifier.fillMaxWidth(),
+                isError = uiState.isbnError != null,
+                supportingText = {
+                    uiState.isbnError?.let { Text(it) }
+                },
+                enabled = !uiState.isLoading
+            )
 
-                OutlinedTextField(
-                    value = uiState.nbPages,
-                    onValueChange = { viewModel.onAction(AddBookUiAction.OnPagesChange(it)) },
-                    label = { Text("Pages") },
-                    placeholder = { Text("Not set") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    isError = uiState.nbPagesError != null,
-                    supportingText = { uiState.nbPagesError?.let { Text(it) } }
+            OutlinedTextField(
+                value = uiState.nbPages,
+                onValueChange = {
+                    viewModel.onAction(AddBookUiAction.OnPagesChange(it))
+                },
+                label = { Text("Pages") },
+                modifier = Modifier.fillMaxWidth(),
+                isError = uiState.nbPagesError != null,
+                supportingText = {
+                    uiState.nbPagesError?.let { Text(it) }
+                },
+                enabled = !uiState.isLoading
+            )
+
+            uiState.errorMessage?.let { message ->
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            if (uiState.isLoading) {
+                CircularProgressIndicator()
+            }
 
-            // Primary Confirm Button
             Button(
                 onClick = { viewModel.onAction(AddBookUiAction.OnAddClick) },
-                enabled = uiState.isFormValid,
+                enabled = !uiState.isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Confirm", style = MaterialTheme.typography.titleMedium)
+                Text("Confirm")
             }
 
-            // Secondary Cancel Button
             TextButton(
                 onClick = onBackClick,
+                enabled = !uiState.isLoading,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Cancel")
             }
         }
     }
