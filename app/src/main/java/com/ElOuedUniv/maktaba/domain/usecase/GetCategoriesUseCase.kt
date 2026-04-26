@@ -9,6 +9,6 @@ class GetCategoriesUseCase(
     operator fun invoke(): List<Category> {
         return categoryRepository
             .getAllCategories()
-            .sortedBy { it.name }
+
     }
 }

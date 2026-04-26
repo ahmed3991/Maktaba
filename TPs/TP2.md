@@ -101,7 +101,7 @@ A navigation button has been added to the top bar of `BookListView` that navigat
 ```kotlin
 // TODO: Complete the Category data class implementation
 data class Category(
-    val placeholder: String = ""
+   val placeholder: String = ""
 )
 ```
 
@@ -111,9 +111,9 @@ Replace the placeholder with three proper attributes:
 
 ```kotlin
 data class Category(
-    val id: String,
-    val name: String,
-    val description: String
+   val id: String,
+   val name: String,
+   val description: String
 )
 ```
 
@@ -125,9 +125,9 @@ data class Category(
 **Example Category:**
 ```kotlin
 Category(
-    id = "1",
-    name = "Programming",
-    description = "Books about software development and coding"
+   id = "1",
+   name = "Programming",
+   description = "Books about software development and coding"
 )
 ```
 
@@ -140,15 +140,15 @@ Category(
 **Current State:**
 ```kotlin
 class CategoryRepositoryImpl : CategoryRepository {
-    private val categoriesList = listOf<Category>()
-    
-    override fun getAllCategories(): List<Category> {
-        TODO("Not yet implemented")
-    }
+   private val categoriesList = listOf<Category>()
 
-    override fun getCategoryById(id: String): Category? {
-        TODO("Not yet implemented")
-    }
+   override fun getAllCategories(): List<Category> {
+      TODO("Not yet implemented")
+   }
+
+   override fun getCategoryById(id: String): Category? {
+      TODO("Not yet implemented")
+   }
 }
 ```
 
@@ -160,22 +160,22 @@ Replace the empty list with at least **5 categories**:
 
 ```kotlin
 private val categoriesList = listOf(
-    Category(
-        id = "1",
-        name = "Programming",
-        description = "Books about software development and coding"
-    ),
-    Category(
-        id = "2",
-        name = "Algorithms",
-        description = "Books about algorithms and data structures"
-    ),
-    Category(
-        id = "3",
-        name = "Databases",
-        description = "Books about database design and management"
-    ),
-    // Add 2 more categories here
+   Category(
+      id = "1",
+      name = "Programming",
+      description = "Books about software development and coding"
+   ),
+   Category(
+      id = "2",
+      name = "Algorithms",
+      description = "Books about algorithms and data structures"
+   ),
+   Category(
+      id = "3",
+      name = "Databases",
+      description = "Books about database design and management"
+   ),
+   // Add 2 more categories here
 )
 ```
 
@@ -194,7 +194,7 @@ Replace the TODO with:
 
 ```kotlin
 override fun getAllCategories(): List<Category> {
-    return categoriesList
+   return categoriesList
 }
 ```
 
@@ -204,7 +204,7 @@ Replace the TODO with:
 
 ```kotlin
 override fun getCategoryById(id: String): Category? {
-    return categoriesList.find { it.id == id }
+   return categoriesList.find { it.id == id }
 }
 ```
 
@@ -222,11 +222,11 @@ override fun getCategoryById(id: String): Category? {
 **Current State:**
 ```kotlin
 class GetCategoriesUseCase(
-    private val categoryRepository: CategoryRepository
+   private val categoryRepository: CategoryRepository
 ) {
-    operator fun invoke(): List<Category> {
-        TODO("Not yet implemented")
-    }
+   operator fun invoke(): List<Category> {
+      TODO("Not yet implemented")
+   }
 }
 ```
 
@@ -236,7 +236,7 @@ Replace the TODO with:
 
 ```kotlin
 operator fun invoke(): List<Category> {
-    return categoryRepository.getAllCategories()
+   return categoryRepository.getAllCategories()
 }
 ```
 
@@ -254,23 +254,23 @@ operator fun invoke(): List<Category> {
 **Current State:**
 ```kotlin
 class CategoryViewModel : ViewModel() {
-    // ... StateFlow declarations ...
-    
-    private fun loadCategories() {
-        viewModelScope.launch {
-            _isLoading.value = true
-            try {
-                // TODO: Use GetCategoriesUseCase instead of dummy data
-                // val categoryList = getCategoriesUseCase()
-                // _categories.value = categoryList
-                
-                // Dummy data for demonstration
-                _categories.value = emptyList()
-            } finally {
-                _isLoading.value = false
-            }
-        }
-    }
+   // ... StateFlow declarations ...
+
+   private fun loadCategories() {
+      viewModelScope.launch {
+         _isLoading.value = true
+         try {
+            // TODO: Use GetCategoriesUseCase instead of dummy data
+            // val categoryList = getCategoriesUseCase()
+            // _categories.value = categoryList
+
+            // Dummy data for demonstration
+            _categories.value = emptyList()
+         } finally {
+            _isLoading.value = false
+         }
+      }
+   }
 }
 ```
 
@@ -282,7 +282,7 @@ Update the class constructor:
 
 ```kotlin
 class CategoryViewModel(
-    private val getCategoriesUseCase: GetCategoriesUseCase
+   private val getCategoriesUseCase: GetCategoriesUseCase
 ) : ViewModel() {
 ```
 
@@ -292,15 +292,15 @@ Replace the dummy data section with:
 
 ```kotlin
 private fun loadCategories() {
-    viewModelScope.launch {
-        _isLoading.value = true
-        try {
-            val categoryList = getCategoriesUseCase()
-            _categories.value = categoryList
-        } finally {
-            _isLoading.value = false
-        }
-    }
+   viewModelScope.launch {
+      _isLoading.value = true
+      try {
+         val categoryList = getCategoriesUseCase()
+         _categories.value = categoryList
+      } finally {
+         _isLoading.value = false
+      }
+   }
 }
 ```
 
@@ -330,36 +330,36 @@ val categoryViewModel = CategoryViewModel(getCategoriesUseCase)
 
 ```kotlin
 override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    enableEdgeToEdge()
-    
-    // Book dependencies
-    val bookRepository = BookRepositoryImpl()
-    val getBooksUseCase = GetBooksUseCase(bookRepository)
-    val bookViewModel = BookViewModel(getBooksUseCase)
-    
-    // Category dependencies
-    val categoryRepository = CategoryRepositoryImpl()
-    val getCategoriesUseCase = GetCategoriesUseCase(categoryRepository)
-    val categoryViewModel = CategoryViewModel(getCategoriesUseCase)
-    
-    setContent {
-        MaktabaTheme {
-            var showCategories by remember { mutableStateOf(false) }
-            
-            if (showCategories) {
-                CategoryListView(
-                    viewModel = categoryViewModel,
-                    onBackClick = { showCategories = false }
-                )
-            } else {
-                BookListView(
-                    viewModel = bookViewModel,
-                    onCategoriesClick = { showCategories = true }
-                )
-            }
-        }
-    }
+   super.onCreate(savedInstanceState)
+   enableEdgeToEdge()
+
+   // Book dependencies
+   val bookRepository = BookRepositoryImpl()
+   val getBooksUseCase = GetBooksUseCase(bookRepository)
+   val bookViewModel = BookViewModel(getBooksUseCase)
+
+   // Category dependencies
+   val categoryRepository = CategoryRepositoryImpl()
+   val getCategoriesUseCase = GetCategoriesUseCase(categoryRepository)
+   val categoryViewModel = CategoryViewModel(getCategoriesUseCase)
+
+   setContent {
+      MaktabaTheme {
+         var showCategories by remember { mutableStateOf(false) }
+
+         if (showCategories) {
+            CategoryListView(
+               viewModel = categoryViewModel,
+               onBackClick = { showCategories = false }
+            )
+         } else {
+            BookListView(
+               viewModel = bookViewModel,
+               onCategoriesClick = { showCategories = true }
+            )
+         }
+      }
+   }
 }
 ```
 
@@ -376,22 +376,22 @@ The `CategoryItem` composable currently shows placeholder text:
 ```kotlin
 @Composable
 fun CategoryItem(category: Category) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Text(
-                text = "Category Item",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
+   Card(
+      modifier = Modifier.fillMaxWidth(),
+      elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+   ) {
+      Column(
+         modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+      ) {
+         Text(
+            text = "Category Item",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+         )
+      }
+   }
 }
 ```
 
@@ -402,30 +402,30 @@ Update the `CategoryItem` to display actual category data:
 ```kotlin
 @Composable
 fun CategoryItem(category: Category) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Text(
-                text = category.name,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            Text(
-                text = category.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
+   Card(
+      modifier = Modifier.fillMaxWidth(),
+      elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+   ) {
+      Column(
+         modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+      ) {
+         Text(
+            text = category.name,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+         )
+
+         Spacer(modifier = Modifier.height(8.dp))
+
+         Text(
+            text = category.description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+         )
+      }
+   }
 }
 ```
 
@@ -448,8 +448,8 @@ fun CategoryItem(category: Category) {
    - You should navigate to the Categories screen
    - Verify that your 5+ categories are displayed
    - Each category card should show:
-     - Category name (bold)
-     - Category description
+      - Category name (bold)
+      - Category description
    - Click the **back arrow** to return to books
 
 4. **Verify the data flow:**
@@ -499,9 +499,9 @@ Let's trace what happens when you click the Categories button:
 **Hint:** Add this before the `LazyColumn`:
 ```kotlin
 Text(
-    text = "Total Categories: ${categories.size}",
-    style = MaterialTheme.typography.titleMedium,
-    modifier = Modifier.padding(16.dp)
+   text = "Total Categories: ${categories.size}",
+   style = MaterialTheme.typography.titleMedium,
+   modifier = Modifier.padding(16.dp)
 )
 ```
 
@@ -511,7 +511,7 @@ Text(
 
 ```kotlin
 fun getCategoryById(id: String): Category? {
-    return categories.value.find { it.id == id }
+   return categories.value.find { it.id == id }
 }
 ```
 
@@ -521,7 +521,7 @@ fun getCategoryById(id: String): Category? {
 
 ```kotlin
 operator fun invoke(): List<Category> {
-    return categoryRepository.getAllCategories().sortedBy { it.name }
+   return categoryRepository.getAllCategories().sortedBy { it.name }
 }
 ```
 
