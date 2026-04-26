@@ -11,11 +11,14 @@ import javax.inject.Inject
 class BookRepositoryImpl @Inject constructor() : BookRepository {
 
     private val _booksList = mutableListOf(
-        Book(isbn = "11111", title = "Clean Code", nbPages = 10),
-        Book(isbn = "22222", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "33333", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "44444", title = "Refactoring", nbPages = 0),
-        Book(isbn = "55555", title = "Head First Design Patterns", nbPages = 0)
+        Book(isbn = "9780132350884" , title = "Clean Code", nbPages = 464,imageUrl = "https://covers.openlibrary.org/b/isbn/9780385472579-L.jpg"),
+        Book(isbn = "9780135956915", title = "The Pragmatic Programmer", nbPages = 352,imageUrl = "https://covers.openlibrary.org/b/isbn/9780140328721-L.jpg"),
+        Book(isbn = "9780201633610", title = "Design Patterns", nbPages = 395,imageUrl = "https://covers.openlibrary.org/b/isbn/9780439139595-L.jpg"),
+        Book(isbn = "9780134757599", title = "Refactoring", nbPages = 448,imageUrl = "https://covers.openlibrary.org/b/isbn/9780261103573-L.jpg"),
+        Book(isbn = "9781492078005", title = "Head First Design Patterns", nbPages = 694,imageUrl = "https://covers.openlibrary.org/b/isbn/9780307277671-L.jpg"),
+        Book(isbn = "9780134685991", title = "effective java ", nbPages = 416,imageUrl = "https://covers.openlibrary.org/b/isbn/9780061120084-L.jpg"),
+        Book(isbn = "9780262033848", title = " introduction to algorithms", nbPages = 1312,imageUrl = "https://covers.openlibrary.org/b/isbn/9780135957059-L.jpg"),
+        Book(isbn = "9780134494166", title = "kotlin Programming The Big Nerd Ranch Guide ", nbPages = 552,imageUrl = "https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg"),
     )
 
     private val booksFlow = MutableSharedFlow<List<Book>>(replay = 1).apply {
