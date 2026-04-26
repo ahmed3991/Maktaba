@@ -39,6 +39,88 @@ fun AddBookView(
             modifier = Modifier.padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(150.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = androidx.compose.ui.Alignment.Center
+                ) {
+                    Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                        Text("📷", style = MaterialTheme.typography.displaySmall)
+                        Text("Add Cover Image", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = uiState.title,
+                onValueChange = { viewModel.onAction(AddBookUiAction.OnTitleChange(it)) },
+                label = { Text("Title") },
+                modifier = Modifier.fillMaxWidth(),
+                isError = uiState.titleError != null,
+                supportingText = {
+                    if (uiState.titleError != null) {
+                        Text(uiState.titleError!!, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            )
+
+            OutlinedTextField(
+                value = uiState.isbn,
+                onValueChange = { viewModel.onAction(AddBookUiAction.OnIsbnChange(it)) },
+                label = { Text("ISBN (13 digits)") },
+                modifier = Modifier.fillMaxWidth(),
+                isError = uiState.isbnError != null,
+                supportingText = {
+                    if (uiState.isbnError != null) {
+                        Text(uiState.isbnError!!, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            )
+
+            OutlinedTextField(
+                value = uiState.nbPages,
+                onValueChange = { viewModel.onAction(AddBookUiAction.OnPagesChange(it)) },
+                label = { Text("Pages") },
+                modifier = Modifier.fillMaxWidth(),
+                isError = uiState.pagesError != null,
+                supportingText = {
+                    if (uiState.pagesError != null) {
+                        Text(uiState.pagesError!!, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Buttons
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onBackClick,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Cancel")
+                }
+                Button(
+                    onClick = { viewModel.onAction(AddBookUiAction.OnAddClick) },
+                    modifier = Modifier.weight(1f),
+                    enabled = uiState.isFormValid
+                ) {
+                    Text("Confirm")
+                }
+            }
+        }
             OutlinedTextField(
                 value = uiState.title,
                 onValueChange = { viewModel.onAction(AddBookUiAction.OnTitleChange(it)) },
@@ -68,4 +150,4 @@ fun AddBookView(
             }
         }
     }
-}
+

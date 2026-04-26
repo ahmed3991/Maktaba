@@ -13,7 +13,7 @@ import javax.inject.Inject
 class AddBookViewModel @Inject constructor(
     private val addBookUseCase: AddBookUseCase
 ) : ViewModel() {
-    
+
     private val _uiState = MutableStateFlow(AddBookUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -21,12 +21,15 @@ class AddBookViewModel @Inject constructor(
         when (action) {
             is AddBookUiAction.OnTitleChange -> {
                 _uiState.update { it.copy(title = action.title) }
+                validateInputs()
             }
             is AddBookUiAction.OnIsbnChange -> {
                 _uiState.update { it.copy(isbn = action.isbn) }
+                validateInputs()
             }
             is AddBookUiAction.OnPagesChange -> {
                 _uiState.update { it.copy(nbPages = action.pages) }
+                validateInputs()
             }
             AddBookUiAction.OnAddClick -> {
                 addBook()
@@ -35,6 +38,7 @@ class AddBookViewModel @Inject constructor(
     }
 
     private fun addBook() {
+        if (!validateInputs()) return
         val currentState = _uiState.value
         val book = Book(
             isbn = currentState.isbn,
@@ -43,5 +47,22 @@ class AddBookViewModel @Inject constructor(
         )
         addBookUseCase(book)
         _uiState.update { it.copy(isSuccess = true) }
+    }
+
+    private fun validateInputs(): Boolean {
+        val state = _uiState.value
+        val titleError = if (state.title.isBlank()) "Title cannot be empty" else null
+        val isbnError = if (state.isbn.length != 13 || !state.isbn.all { it.isDigit() }) "ISBN must be exactly 13 digits" else null
+        val pagesError = if (state.nbPages.toIntOrNull() == null || state.nbPages.toInt() <= 0) "Pages must be a positive number" else null
+
+        _uiState.update {
+            it.copy(
+                titleError = titleError,
+                isbnError = isbnError,
+                pagesError = pagesError,
+                isFormValid = titleError == null && isbnError == null && pagesError == null
+            )
+        }
+        return titleError == null && isbnError == null && pagesError == null
     }
 }
