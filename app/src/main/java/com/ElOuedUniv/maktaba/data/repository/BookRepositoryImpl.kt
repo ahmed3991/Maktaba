@@ -35,4 +35,12 @@ class BookRepositoryImpl @Inject constructor() : BookRepository {
         _booksList.add(book)
         booksFlow.tryEmit(_booksList.toList())
     }
+
+    override suspend fun deleteBook(isbn: String): Boolean {
+        val removed = _booksList.removeAll { it.isbn == isbn }
+        if (removed) {
+            booksFlow.tryEmit(_booksList.toList())
+        }
+        return removed
+    }
 }

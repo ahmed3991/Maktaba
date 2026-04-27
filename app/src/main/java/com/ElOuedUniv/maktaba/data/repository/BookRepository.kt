@@ -10,4 +10,6 @@ interface BookRepository {
     fun getBookByIsbn(isbn: String): Book?
 
     fun addBook(book: Book)
+
+    suspend fun deleteBook(isbn: String): Boolean
 }

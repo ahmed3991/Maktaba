@@ -6,19 +6,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ElOuedUniv.maktaba.data.model.Category
-import com.ElOuedUniv.maktaba.presentation.category.CategoryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,10 +99,21 @@ fun CategoryList(
 
 @Composable
 fun CategoryItem(category: Category) {
+    val icon = when(category.name.lowercase().trim()) {
+        "programming" -> Icons.Default.Code
+        "algorithms" -> Icons.Default.CompassCalibration
+        "databases" -> Icons.Default.Storage
+        "cybersecurity" -> Icons.Default.Security
+        "data science" -> Icons.Default.BarChart
+        "artificial intelligence" -> Icons.Default.AutoAwesome
+        "web development" -> Icons.Default.Language
+        else -> Icons.Default.Category
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp),
+            .height(130.dp),
         shape = MaterialTheme.shapes.extraLarge,
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -113,14 +124,13 @@ fun CategoryItem(category: Category) {
                 .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Category Icon
             Surface(
-                modifier = Modifier.size(80.dp),
+                modifier = Modifier.size(70.dp),
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
             ) {
                 Icon(
-                    painter = painterResource(id = category.iconRes),
+                    imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier
                         .padding(16.dp)
@@ -131,13 +141,12 @@ fun CategoryItem(category: Category) {
             
             Spacer(modifier = Modifier.width(20.dp))
             
-            // Text Details
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = category.name,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold
                 )
                 
@@ -161,20 +170,11 @@ fun EmptyCategoriesMessage(modifier: Modifier = Modifier) {
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "📂",
-            style = MaterialTheme.typography.displayLarge,
-        )
+        Text(text = "📂", style = MaterialTheme.typography.displayLarge)
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "No categories available",
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Complete the TODO exercises in TP2",
-            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
