@@ -7,7 +7,11 @@ interface BookRepository {
     
     fun getAllBooks(): Flow<List<Book>>
     
-    fun getBookByIsbn(isbn: String): Book?
+    suspend fun getBookByIsbn(isbn: String): Book?
 
-    fun addBook(book: Book)
+    suspend fun addBook(
+        book: Book,
+        coverImageBytes: ByteArray? = null,
+        coverImageExtension: String? = null
+    )
 }

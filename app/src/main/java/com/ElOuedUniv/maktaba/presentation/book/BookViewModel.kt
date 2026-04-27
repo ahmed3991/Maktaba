@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.update
@@ -22,20 +23,22 @@ class BookViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(BookUiState())
     val uiState: StateFlow<BookUiState> = _uiState.asStateFlow()
+    private var loadBooksJob: Job? = null
 
     init {
         loadBooks()
     }
 
     fun loadBooks() {
-        viewModelScope.launch {
+        loadBooksJob?.cancel()
+        loadBooksJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             getBooksUseCase()
                 .catch { e ->
-                    _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
+                    _uiState.update { it.copy(isLoading = false, errorMessage = e.message, books = emptyList()) }
                 }
                 .collect { bookList ->
-                    _uiState.update { it.copy(isLoading = false, books = bookList) }
+                    _uiState.update { it.copy(isLoading = false, books = bookList, errorMessage = null) }
                 }
         }
     }
@@ -58,8 +61,21 @@ class BookViewModel @Inject constructor(
                     title = action.title,
                     nbPages = action.nbPages
                 )
-                addBookUseCase(newBook)
-                _uiState.update { it.copy(isAddingBook = false) }
+                viewModelScope.launch {
+                    runCatching {
+                        addBookUseCase(newBook)
+                    }.onSuccess {
+                        _uiState.update { it.copy(isAddingBook = false, errorMessage = null) }
+                        refreshBooks()
+                    }.onFailure { throwable ->
+                        _uiState.update {
+                            it.copy(
+                                isAddingBook = false,
+                                errorMessage = throwable.message ?: "Unable to add the book."
+                            )
+                        }
+                    }
+                }
             }
         }
     }

@@ -1,6 +1,10 @@
 package com.ElOuedUniv.maktaba.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,11 +17,12 @@ import com.ElOuedUniv.maktaba.presentation.onboarding.OnboardingView
 
 @Composable
 fun NavGraph(
+    startDestination: String,
     navController: NavHostController = rememberNavController()
 ) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Onboarding.route
+        startDestination = startDestination
     ) {
         composable(Screen.Onboarding.route) {
             OnboardingView(
@@ -30,9 +35,22 @@ fun NavGraph(
         }
         
         composable(Screen.BookList.route) {
+            val refreshFallback = remember { mutableStateOf(false) }
+            val refreshTrigger by navController.currentBackStackEntry
+                ?.savedStateHandle
+                ?.getStateFlow("book_added", false)
+                ?.collectAsState()
+                ?: refreshFallback
+
             BookListView(
                 onCategoriesClick = { navController.navigate(Screen.CategoryList.route) },
                 onAddBookClick = { navController.navigate(Screen.AddBook.route) },
+                refreshTrigger = refreshTrigger,
+                onRefreshHandled = {
+                    navController.currentBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("book_added", false)
+                },
                 onBookClick = { isbn -> 
                     navController.navigate(Screen.BookDetail.createRoute(isbn))
                 }
@@ -48,7 +66,14 @@ fun NavGraph(
         }
         
         composable(Screen.AddBook.route) {
-            AddBookView(onBackClick = { navController.popBackStack() })
+            AddBookView(
+                onBackClick = { navController.popBackStack() },
+                onBookAdded = {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("book_added", true)
+                }
+            )
         }
     }
 }

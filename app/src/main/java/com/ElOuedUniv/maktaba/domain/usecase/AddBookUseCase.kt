@@ -7,7 +7,11 @@ import javax.inject.Inject
 class AddBookUseCase @Inject constructor(
     private val bookRepository: BookRepository
 ) {
-    operator fun invoke(book: Book) {
-        bookRepository.addBook(book)
+    suspend operator fun invoke(
+        book: Book,
+        coverImageBytes: ByteArray? = null,
+        coverImageExtension: String? = null
+    ) {
+        bookRepository.addBook(book, coverImageBytes, coverImageExtension)
     }
 }

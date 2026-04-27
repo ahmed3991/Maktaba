@@ -9,6 +9,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -19,6 +21,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil.compose.AsyncImage
 import com.ElOuedUniv.maktaba.data.model.Book
 
@@ -27,10 +32,33 @@ import com.ElOuedUniv.maktaba.data.model.Book
 fun BookListView(
     onCategoriesClick: () -> Unit = {},
     onAddBookClick: () -> Unit = {},
+    refreshTrigger: Boolean = false,
+    onRefreshHandled: () -> Unit = {},
     onBookClick: (String) -> Unit = {},
     viewModel: BookViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshBooks()
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    LaunchedEffect(refreshTrigger) {
+        if (refreshTrigger) {
+            viewModel.refreshBooks()
+            onRefreshHandled()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -76,6 +104,12 @@ fun BookListView(
         ) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            } else if (uiState.errorMessage != null) {
+                ErrorBooksMessage(
+                    message = uiState.errorMessage,
+                    onRetry = viewModel::refreshBooks,
+                    modifier = Modifier.align(Alignment.Center)
+                )
             } else {
                 if (uiState.books.isEmpty()) {
                     EmptyBooksMessage(modifier = Modifier.align(Alignment.Center))
@@ -87,6 +121,34 @@ fun BookListView(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun ErrorBooksMessage(
+    message: String?,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "Unable to load books",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.error
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = message ?: "Unknown error",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(onClick = onRetry) {
+            Text("Retry")
         }
     }
 }
