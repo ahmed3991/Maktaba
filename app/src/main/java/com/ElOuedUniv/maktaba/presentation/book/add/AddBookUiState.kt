@@ -7,6 +7,7 @@ data class AddBookUiState(
     val isLoading: Boolean = false,
     val isSuccess: Boolean = false,
     val isFormValid: Boolean = false,
+    val selectedImageUri: String? = null,
     val titleError: String? = null,
     val isbnError: String? = null,
     val nbPagesError: String? = null,

@@ -1,12 +1,14 @@
 package com.ElOuedUniv.maktaba.presentation.book.add
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.domain.usecase.AddBookUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -31,9 +33,12 @@ class AddBookViewModel @Inject constructor(
                 _uiState.update { it.copy(nbPages = action.pages) }
                 validateInputs()
             }
-            AddBookUiAction.OnAddClick -> {
+            is AddBookUiAction.OnImageSelected -> {
+                _uiState.update { it.copy(selectedImageUri = action.imageUri) }
+            }
+            is AddBookUiAction.OnAddClick -> {
                 if (_uiState.value.isFormValid) {
-                    addBook()
+                    addBook(action.coverImageBytes, action.coverImageExtension)
                 }
             }
         }
@@ -59,14 +64,30 @@ class AddBookViewModel @Inject constructor(
         }
     }
 
-    private fun addBook() {
+    private fun addBook(
+        coverImageBytes: ByteArray?,
+        coverImageExtension: String?
+    ) {
         val currentState = _uiState.value
         val book = Book(
             isbn = currentState.isbn,
             title = currentState.title,
             nbPages = currentState.nbPages.toIntOrNull() ?: 0
         )
-        addBookUseCase(book)
-        _uiState.update { it.copy(isSuccess = true) }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            runCatching {
+                addBookUseCase(book, coverImageBytes, coverImageExtension)
+            }.onSuccess {
+                _uiState.update { it.copy(isLoading = false, isSuccess = true) }
+            }.onFailure { throwable ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = throwable.message ?: "Unable to add this book."
+                    )
+                }
+            }
+        }
     }
 }
