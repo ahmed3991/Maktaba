@@ -21,17 +21,76 @@ class AddBookViewModel @Inject constructor(
         when (action) {
             is AddBookUiAction.OnTitleChange -> {
                 _uiState.update { it.copy(title = action.title) }
+                validateInputs()
             }
             is AddBookUiAction.OnIsbnChange -> {
                 _uiState.update { it.copy(isbn = action.isbn) }
+                validateInputs()
             }
             is AddBookUiAction.OnPagesChange -> {
                 _uiState.update { it.copy(nbPages = action.pages) }
+                validateInputs()
             }
             AddBookUiAction.OnAddClick -> {
-                addBook()
+                if (validateInputs()) {
+                    addBook()
+                }
             }
         }
+    }
+
+    /**
+     * Validates all input fields according to the rules:
+     * - Title: cannot be empty
+     * - ISBN: must be exactly 13 digits
+     * - Pages: must be a positive number
+     */
+    private fun validateInputs(): Boolean {
+        val currentState = _uiState.value
+        var isValid = true
+        
+        // Validate Title
+        val titleError = if (currentState.title.isEmpty()) {
+            "Title cannot be empty"
+        } else {
+            null
+        }
+        if (titleError != null) isValid = false
+        
+        // Validate ISBN (must be exactly 13 digits)
+        val isbnError = if (currentState.isbn.isEmpty()) {
+            "ISBN cannot be empty"
+        } else if (currentState.isbn.length != 13 || !currentState.isbn.all { it.isDigit() }) {
+            "ISBN must be exactly 13 digits"
+        } else {
+            null
+        }
+        if (isbnError != null) isValid = false
+        
+        // Validate Pages (must be a positive number)
+        val pagesError = if (currentState.nbPages.isEmpty()) {
+            "Pages cannot be empty"
+        } else {
+            val pages = currentState.nbPages.toIntOrNull()
+            if (pages == null || pages <= 0) {
+                "Pages must be a positive number"
+            } else {
+                null
+            }
+        }
+        if (pagesError != null) isValid = false
+        
+        // Update state with validation results
+        _uiState.update {
+            it.copy(
+                isFormValid = isValid,
+                titleError = titleError,
+                isbnError = isbnError,
+                pagesError = pagesError
+            )
+        }
+        
+        return isValid
     }
 
     private fun addBook() {
@@ -39,7 +98,8 @@ class AddBookViewModel @Inject constructor(
         val book = Book(
             isbn = currentState.isbn,
             title = currentState.title,
-            nbPages = currentState.nbPages.toIntOrNull() ?: 0
+            nbPages = currentState.nbPages.toIntOrNull() ?: 0,
+            imageUrl = currentState.imageUrl
         )
         addBookUseCase(book)
         _uiState.update { it.copy(isSuccess = true) }

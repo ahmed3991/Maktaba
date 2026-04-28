@@ -14,17 +14,38 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
         Category(
             id = "1",
             name = "Programming",
-            description = "Books about software development and coding"
+            description = "Books about software development and coding",
+            imageUrl = "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&q=80&w=300"
         ),
         Category(
             id = "2",
-            name = "Algorithms",
-            description = "Books about algorithms and data structures"
+            name = "Mobile Development",
+            description = "Build amazing apps for Android and iOS",
+            imageUrl = "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&q=80&w=300"
         ),
         Category(
             id = "3",
+            name = "Web Development",
+            description = "Modern frontend and backend technologies",
+            imageUrl = "https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&q=80&w=300"
+        ),
+        Category(
+            id = "4",
+            name = "Algorithms",
+            description = "Master data structures and problem solving",
+            imageUrl = "https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&q=80&w=300"
+        ),
+        Category(
+            id = "5",
+            name = "Artificial Intelligence",
+            description = "Machine learning and neural networks",
+            imageUrl = "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=300"
+        ),
+        Category(
+            id = "6",
             name = "Databases",
-            description = "Books about database design and management"
+            description = "Relational and NoSQL database management",
+            imageUrl = "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&q=80&w=300"
         )
     )
 
@@ -33,7 +54,7 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
     }
     
     override fun getAllCategories(): Flow<List<Category>> = flow {
-        delay(2000) // Simulate delay
+        delay(1000) // Simulate delay
         emitAll(categoriesFlow)
     }
 
