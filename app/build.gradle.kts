@@ -49,6 +49,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.coil.compose)
     implementation(libs.material)
+    implementation(libs.androidx.core.splashscreen)
     
     // Hilt
     implementation(libs.hilt.android)

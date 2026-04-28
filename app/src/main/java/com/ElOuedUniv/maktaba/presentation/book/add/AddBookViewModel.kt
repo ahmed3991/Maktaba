@@ -31,6 +31,9 @@ class AddBookViewModel @Inject constructor(
                 _uiState.update { it.copy(nbPages = action.pages) }
                 validateInputs()
             }
+            is AddBookUiAction.OnImageSelected -> {
+                _uiState.update { it.copy(imageUrl = action.imageUrl) }
+            }
             AddBookUiAction.OnAddClick -> {
                 if (validateInputs()) {
                     addBook()

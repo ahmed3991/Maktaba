@@ -21,4 +21,11 @@
         <!-- Status bar color. -->
         <item name="android:statusBarColor">@color/colorPrimaryDark</item>
     </style>
+
+    <!-- Splash Screen Theme -->
+    <style name="Theme.Maktaba.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/colorBackground</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Maktaba</item>
+    </style>
 </resources>
