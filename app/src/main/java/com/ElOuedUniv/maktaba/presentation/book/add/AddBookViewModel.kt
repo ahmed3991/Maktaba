@@ -15,30 +15,30 @@ import javax.inject.Inject
 class AddBookViewModel @Inject constructor(
     private val addBookUseCase: AddBookUseCase
 ) : ViewModel() {
-    
+
     private val _uiState = MutableStateFlow(AddBookUiState())
     val uiState = _uiState.asStateFlow()
 
     fun onAction(action: AddBookUiAction) {
         when (action) {
             is AddBookUiAction.OnTitleChange -> {
-                _uiState.update { it.copy(title = action.title) }
+                _uiState.update { it.copy(title = action.title, errorMessage = null) }
                 validateInputs()
             }
             is AddBookUiAction.OnIsbnChange -> {
-                _uiState.update { it.copy(isbn = action.isbn) }
+                _uiState.update { it.copy(isbn = action.isbn, errorMessage = null) }
                 validateInputs()
             }
             is AddBookUiAction.OnPagesChange -> {
-                _uiState.update { it.copy(nbPages = action.pages) }
+                _uiState.update { it.copy(nbPages = action.pages, errorMessage = null) }
                 validateInputs()
             }
-            is AddBookUiAction.OnImageSelected -> {
-                _uiState.update { it.copy(selectedImageUri = action.imageUri) }
+            is AddBookUiAction.OnImagePicked -> {
+                _uiState.update { it.copy(imageUri = action.uri, errorMessage = null) }
             }
-            is AddBookUiAction.OnAddClick -> {
+            AddBookUiAction.OnAddClick -> {
                 if (_uiState.value.isFormValid) {
-                    addBook(action.coverImageBytes, action.coverImageExtension)
+                    addBook()
                 }
             }
         }
@@ -54,7 +54,7 @@ class AddBookViewModel @Inject constructor(
         val pagesInt = nbPages.toIntOrNull()
         val pagesError = if (pagesInt == null || pagesInt <= 0) "Pages must be a positive number" else null
 
-        _uiState.update { 
+        _uiState.update {
             it.copy(
                 titleError = titleError,
                 isbnError = isbnError,
@@ -64,30 +64,30 @@ class AddBookViewModel @Inject constructor(
         }
     }
 
-    private fun addBook(
-        coverImageBytes: ByteArray?,
-        coverImageExtension: String?
-    ) {
+    private fun addBook() {
         val currentState = _uiState.value
         val book = Book(
             isbn = currentState.isbn,
             title = currentState.title,
-            nbPages = currentState.nbPages.toIntOrNull() ?: 0
+            nbPages = currentState.nbPages.toIntOrNull() ?: 0,
+            imageUrl = currentState.imageUri?.toString()
         )
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            runCatching {
-                addBookUseCase(book, coverImageBytes, coverImageExtension)
-            }.onSuccess {
+            try {
+                addBookUseCase(book, currentState.imageUri)
                 _uiState.update { it.copy(isLoading = false, isSuccess = true) }
-            }.onFailure { throwable ->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = throwable.message ?: "Unable to add this book."
-                    )
-                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.message ?: "An error occurred") }
             }
         }
+    }
+
+    fun resetSuccess() {
+        _uiState.update { it.copy(isSuccess = false) }
+    }
+
+    fun resetError() {
+        _uiState.update { it.copy(errorMessage = null) }
     }
 }

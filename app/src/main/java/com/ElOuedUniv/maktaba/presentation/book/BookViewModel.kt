@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.update
@@ -23,22 +22,20 @@ class BookViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(BookUiState())
     val uiState: StateFlow<BookUiState> = _uiState.asStateFlow()
-    private var loadBooksJob: Job? = null
 
     init {
         loadBooks()
     }
 
     fun loadBooks() {
-        loadBooksJob?.cancel()
-        loadBooksJob = viewModelScope.launch {
+        viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             getBooksUseCase()
                 .catch { e ->
-                    _uiState.update { it.copy(isLoading = false, errorMessage = e.message, books = emptyList()) }
+                    _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
                 }
                 .collect { bookList ->
-                    _uiState.update { it.copy(isLoading = false, books = bookList, errorMessage = null) }
+                    _uiState.update { it.copy(isLoading = false, books = bookList) }
                 }
         }
     }
@@ -55,6 +52,16 @@ class BookViewModel @Inject constructor(
             BookUiAction.OnDismissAddBook -> {
                 _uiState.update { it.copy(isAddingBook = false) }
             }
+            BookUiAction.OnToggleGridColumns -> {
+                _uiState.update { state ->
+                    val nextColumns = when (state.gridColumns) {
+                        1 -> 2
+                        2 -> 3
+                        else -> 1
+                    }
+                    state.copy(gridColumns = nextColumns)
+                }
+            }
             is BookUiAction.OnAddBookConfirm -> {
                 val newBook = Book(
                     isbn = action.isbn,
@@ -62,20 +69,13 @@ class BookViewModel @Inject constructor(
                     nbPages = action.nbPages
                 )
                 viewModelScope.launch {
-                    runCatching {
-                        addBookUseCase(newBook)
-                    }.onSuccess {
-                        _uiState.update { it.copy(isAddingBook = false, errorMessage = null) }
-                        refreshBooks()
-                    }.onFailure { throwable ->
-                        _uiState.update {
-                            it.copy(
-                                isAddingBook = false,
-                                errorMessage = throwable.message ?: "Unable to add the book."
-                            )
-                        }
+                    try {
+                        addBookUseCase(newBook, null)
+                    } catch (e: Exception) {
+                        _uiState.update { it.copy(errorMessage = e.message) }
                     }
                 }
+                _uiState.update { it.copy(isAddingBook = false) }
             }
         }
     }

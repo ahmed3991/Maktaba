@@ -7,5 +7,5 @@ data class Category(
     val id: String,
     val name: String,
     val description: String,
-    val iconRes: Int = android.R.drawable.ic_menu_agenda
+    val imageUrl: String? = null
 )

@@ -4,37 +4,36 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.runtime.*
+import com.ElOuedUniv.maktaba.data.local.UserPreferences
 import com.ElOuedUniv.maktaba.presentation.navigation.NavGraph
-import com.ElOuedUniv.maktaba.presentation.main.MainViewModel
+import com.ElOuedUniv.maktaba.presentation.navigation.Screen
 import com.ElOuedUniv.maktaba.presentation.theme.MaktabaTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    
+
+    @Inject
+    lateinit var userPreferences: UserPreferences
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        
-        setContent {
-            MaktabaTheme {
-                val viewModel: MainViewModel = hiltViewModel()
-                val uiState by viewModel.uiState.collectAsState()
 
-                if (uiState.isLoading) {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                    }
-                } else {
-                    NavGraph(startDestination = uiState.startDestination)
+        setContent {
+            var startDestination by remember { mutableStateOf<String?>(null) }
+
+            LaunchedEffect(Unit) {
+                val completed = userPreferences.hasCompletedOnboarding.first()
+                startDestination = if (completed) Screen.BookList.route else Screen.Onboarding.route
+            }
+
+            MaktabaTheme {
+                if (startDestination != null) {
+                    NavGraph(startDestination = startDestination!!)
                 }
             }
         }
