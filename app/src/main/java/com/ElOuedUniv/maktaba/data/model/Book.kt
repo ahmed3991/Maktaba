@@ -1,15 +1,13 @@
-package com.ElOuedUniv.maktaba.data.model
+package com.ElOuedUniv.maktaba.data.repository
 
-/**
- * Book data model
- * Represents a book in the library
- *
- * @property isbn International Standard Book Number (unique identifier)
- * @property title Book title
- * @property nbPages Number of pages in the book
- */
-data class Book(
-    val isbn: String,
-    val title: String,
-    val nbPages: Int
-)
+import com.ElOuedUniv.maktaba.data.model.Book
+import kotlinx.coroutines.flow.Flow
+
+interface BookRepository {
+
+    fun getAllBooks(): Flow<List<Book>>
+
+    fun getBookByIsbn(isbn: String): Book?
+
+    fun addBook(book: Book)
+}

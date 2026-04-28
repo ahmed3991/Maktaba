@@ -1,61 +1,57 @@
+// data/repository/BookRepository.kt
 package com.ElOuedUniv.maktaba.data.repository
 
+import com.ElOuedUniv.maktaba.data.local.dao.BookDao
+import com.ElOuedUniv.maktaba.data.local.di.ReadingStatus
 import com.ElOuedUniv.maktaba.data.model.Book
+import com.ElOuedUniv.maktaba.data.model.toBook
+import com.ElOuedUniv.maktaba.data.model.toEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
-/**
- * Repository for managing book data
- * This follows the Repository pattern to abstract data sources
- */
-class BookRepository {
+class BookRepository(private val bookDao: BookDao) {
 
-    /**
-     * TODO for Students (TP1 - Exercise 1):
-     * Complete the book information for each book in the list below.
-     * Add the following information for each book:
-     * - isbn: Use a valid ISBN-13 format (e.g., "978-3-16-148410-0")
-     * - nbPages: Add the actual number of pages
-     *
-     * Example:
-     * Book(
-     *     isbn = "978-0-13-468599-1",
-     *     title = "Clean Code",
-     *     nbPages = 464
-     * )
-     */
-    private val booksList = listOf(
-        Book(isbn = "", title = "Clean Code", nbPages = 0),
-        Book(isbn = "", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "", title = "Refactoring", nbPages = 0),
-        Book(isbn = "", title = "Head First Design Patterns", nbPages = 0)
-    )
+    // ── CRUD ────────────────────────────────────
+    suspend fun addBook(book: Book) =
+        bookDao.insertBook(book.toEntity())
 
-    /**
-     * TODO for Students (TP1 - Exercise 2):
-     * Add 5 more books to the list above.
-     * Choose books related to Computer Science, Programming, or any topic you like.
-     * Remember to include complete information (ISBN, title, nbPages).
-     *
-     * Tip: You can find ISBN numbers for books on:
-     * - Google Books
-     * - Amazon
-     * - GoodReads
-     */
+    suspend fun updateBook(book: Book) =
+        bookDao.updateBook(book.toEntity())
 
-    /**
-     * Get all books from the repository
-     * @return List of all books
-     */
-    fun getAllBooks(): List<Book> {
-        return booksList
-    }
+    suspend fun deleteBook(book: Book) =
+        bookDao.deleteBook(book.toEntity())
 
-    /**
-     * Get a book by ISBN
-     * @param isbn The ISBN of the book to find
-     * @return The book if found, null otherwise
-     */
-    fun getBookByIsbn(isbn: String): Book? {
-        return booksList.find { it.isbn == isbn }
-    }
+    suspend fun deleteBookById(id: Int) =
+        bookDao.deleteBookById(id)
+
+    // ── Queries ─────────────────────────────────
+    fun getAllBooks(): Flow<List<Book>> =
+        bookDao.getAllBooks().map { list -> list.map { it.toBook() } }
+
+    fun getBookById(id: Int): Flow<Book?> =
+        bookDao.getBookById(id).map { it?.toBook() }
+
+    fun searchBooks(query: String): Flow<List<Book>> =
+        bookDao.searchBooks(query).map { list -> list.map { it.toBook() } }
+
+    // ── المفضلة ─────────────────────────────────
+    fun getFavoriteBooks(): Flow<List<Book>> =
+        bookDao.getFavoriteBooks().map { list -> list.map { it.toBook() } }
+
+    suspend fun toggleFavorite(bookId: Int, isFavorite: Boolean) =
+        bookDao.updateFavoriteStatus(bookId, isFavorite)
+
+    // ── حالة القراءة ────────────────────────────
+    fun getBooksByStatus(status: ReadingStatus): Flow<List<Book>> =
+        bookDao.getBooksByStatus(status).map { list -> list.map { it.toBook() } }
+
+    suspend fun updateReadingStatus(bookId: Int, status: ReadingStatus) =
+        bookDao.updateReadingStatus(bookId, status)
+
+    // ── الإحصائيات ──────────────────────────────
+    fun getTotalBooksCount(): Flow<Int> = bookDao.getTotalBooksCount()
+    fun getFavoritesCount(): Flow<Int> = bookDao.getFavoritesCount()
+    fun getCountByStatus(status: ReadingStatus): Flow<Int> =
+        bookDao.getCountByStatus(status)
+    fun getAllGenres(): Flow<List<String>> = bookDao.getAllGenres()
 }
