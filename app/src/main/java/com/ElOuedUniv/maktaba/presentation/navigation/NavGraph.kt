@@ -2,9 +2,11 @@ package com.ElOuedUniv.maktaba.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.ElOuedUniv.maktaba.presentation.book.BookListView
 import com.ElOuedUniv.maktaba.presentation.book.add.AddBookView
 import com.ElOuedUniv.maktaba.presentation.book.detail.BookDetailView
@@ -32,7 +34,10 @@ fun NavGraph(
         composable(Screen.BookList.route) {
             BookListView(
                 onCategoriesClick = { navController.navigate(Screen.CategoryList.route) },
-                onAddBookClick = { navController.navigate(Screen.AddBook.route) },
+                onAddBookClick = { navController.navigate(Screen.AddBook.createRoute()) },
+                onEditBookClick = { isbn -> 
+                    navController.navigate(Screen.AddBook.createRoute(isbn))
+                },
                 onBookClick = { isbn -> 
                     navController.navigate(Screen.BookDetail.createRoute(isbn))
                 }
@@ -47,7 +52,16 @@ fun NavGraph(
             CategoryListView(onBackClick = { navController.popBackStack() })
         }
         
-        composable(Screen.AddBook.route) {
+        composable(
+            route = Screen.AddBook.route,
+            arguments = listOf(
+                navArgument("isbn") { 
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
             AddBookView(onBackClick = { navController.popBackStack() })
         }
     }
