@@ -40,9 +40,6 @@ class BookViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Exercise 3 - Handle UI Actions
-     */
     fun onAction(action: BookUiAction) {
         when (action) {
             BookUiAction.RefreshBooks -> refreshBooks()
@@ -53,13 +50,26 @@ class BookViewModel @Inject constructor(
                 _uiState.update { it.copy(isAddingBook = false) }
             }
             is BookUiAction.OnAddBookConfirm -> {
-                val newBook = Book(
-                    isbn = action.isbn,
-                    title = action.title,
-                    nbPages = action.nbPages
-                )
-                addBookUseCase(newBook)
-                _uiState.update { it.copy(isAddingBook = false) }
+                viewModelScope.launch {
+                    val newBook = Book(
+                        isbn = action.isbn,
+                        title = action.title,
+                        nbPages = action.nbPages
+                    )
+                    addBookUseCase(newBook)
+                    _uiState.update { it.copy(isAddingBook = false) }
+                    loadBooks()
+                }
+            }
+            BookUiAction.ToggleGridView -> {
+                _uiState.update { state ->
+                    val nextColumnCount = when (state.gridColumnCount) {
+                        1 -> 2
+                        2 -> 3
+                        else -> 1
+                    }
+                    state.copy(gridColumnCount = nextColumnCount)
+                }
             }
         }
     }

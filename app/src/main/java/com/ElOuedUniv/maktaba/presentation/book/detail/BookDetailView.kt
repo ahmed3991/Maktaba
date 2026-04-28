@@ -49,6 +49,17 @@ fun BookDetailView(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
+                actions = {
+                    IconButton(onClick = { 
+                        viewModel.onAction(BookDetailUiAction.OnDeleteClick, onDeleted = onBackClick)
+                    }) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Delete Book",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
                 )

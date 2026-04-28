@@ -13,11 +13,12 @@ import com.ElOuedUniv.maktaba.presentation.onboarding.OnboardingView
 
 @Composable
 fun NavGraph(
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    isOnboardingCompleted: Boolean = false
 ) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Onboarding.route
+        startDestination = if (isOnboardingCompleted) Screen.BookList.route else Screen.Onboarding.route
     ) {
         composable(Screen.Onboarding.route) {
             OnboardingView(
