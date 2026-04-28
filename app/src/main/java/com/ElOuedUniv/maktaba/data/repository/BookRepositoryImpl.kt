@@ -11,11 +11,37 @@ import javax.inject.Inject
 class BookRepositoryImpl @Inject constructor() : BookRepository {
 
     private val _booksList = mutableListOf(
-        Book(isbn = "11111", title = "Clean Code", nbPages = 10),
-        Book(isbn = "22222", title = "The Pragmatic Programmer", nbPages = 0),
-        Book(isbn = "33333", title = "Design Patterns", nbPages = 0),
-        Book(isbn = "44444", title = "Refactoring", nbPages = 0),
-        Book(isbn = "55555", title = "Head First Design Patterns", nbPages = 0)
+        Book(
+            isbn = "11111",
+            title = "Clean Code",
+            nbPages = 464,
+            imageUrl = "https://m.media-amazon.com/images/I/41xShlnTZTL.jpg"
+        ),
+        Book(
+            isbn = "22222",
+            title = "The Pragmatic Programmer",
+            nbPages = 352,
+            imageUrl = "https://m.media-amazon.com/images/I/41as+4pfBML.jpg"
+        ),
+        Book(
+            isbn = "33333",
+            title = "Design Patterns",
+            nbPages = 395,
+            imageUrl = "https://m.media-amazon.com/images/I/81gtKoapHFL.jpg"
+        ),
+        Book(
+            isbn = "44444",
+            title = "Refactoring",
+            nbPages = 448,
+            imageUrl = "https://m.media-amazon.com/images/I/4119BEm699L.jpg"
+        ),
+        Book(
+            isbn = "55555",
+            title = "Head First Design Patterns",
+            nbPages = 672,
+            imageUrl = "https://m.media-amazon.com/images/I/81A-mv9N8pL.jpg"
+        )
+
     )
 
     private val booksFlow = MutableSharedFlow<List<Book>>(replay = 1).apply {
