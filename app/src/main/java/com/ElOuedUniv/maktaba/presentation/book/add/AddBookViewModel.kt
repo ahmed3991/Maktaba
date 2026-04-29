@@ -21,16 +21,39 @@ class AddBookViewModel @Inject constructor(
         when (action) {
             is AddBookUiAction.OnTitleChange -> {
                 _uiState.update { it.copy(title = action.title) }
+                validateInputs()
             }
             is AddBookUiAction.OnIsbnChange -> {
-                _uiState.update { it.copy(isbn = action.isbn) }
+                if (action.isbn.length <= 13 && action.isbn.all { it.isDigit() }) {
+                    _uiState.update { it.copy(isbn = action.isbn) }
+                    validateInputs()
+                }
             }
             is AddBookUiAction.OnPagesChange -> {
-                _uiState.update { it.copy(nbPages = action.pages) }
+                if (action.pages.all { it.isDigit() }) {
+                    _uiState.update { it.copy(nbPages = action.pages) }
+                    validateInputs()
+                }
             }
             AddBookUiAction.OnAddClick -> {
                 addBook()
             }
+        }
+    }
+
+    private fun validateInputs() {
+        val currentState = _uiState.value
+        val isTitleValid = currentState.title.isNotBlank()
+        val isIsbnValid = currentState.isbn.length == 13
+        val isPagesValid = (currentState.nbPages.toIntOrNull() ?: 0) > 0
+
+        _uiState.update {
+            it.copy(
+                isFormValid = isTitleValid && isIsbnValid && isPagesValid,
+                titleError = if (isTitleValid || currentState.title.isEmpty()) null else "Title cannot be empty",
+                isbnError = if (isIsbnValid || currentState.isbn.isEmpty()) null else "ISBN must be 13 digits",
+                pagesError = if (isPagesValid || currentState.nbPages.isEmpty()) null else "Pages must be a positive number"
+            )
         }
     }
 
@@ -39,7 +62,8 @@ class AddBookViewModel @Inject constructor(
         val book = Book(
             isbn = currentState.isbn,
             title = currentState.title,
-            nbPages = currentState.nbPages.toIntOrNull() ?: 0
+            nbPages = currentState.nbPages.toIntOrNull() ?: 0,
+            imageUrl = null
         )
         addBookUseCase(book)
         _uiState.update { it.copy(isSuccess = true) }
