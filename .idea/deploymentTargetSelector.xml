@@ -4,7 +4,7 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-04-29T07:14:10.876744200Z">
+        <DropdownSelection timestamp="2026-04-29T07:28:17.999150100Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\salah-39\.android\avd\flutter_emulator.avd" />
