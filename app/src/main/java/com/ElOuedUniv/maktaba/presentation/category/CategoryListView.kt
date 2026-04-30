@@ -1,24 +1,28 @@
 package com.ElOuedUniv.maktaba.presentation.category
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ElOuedUniv.maktaba.data.model.Category
-import com.ElOuedUniv.maktaba.presentation.category.CategoryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,24 +32,41 @@ fun CategoryListView(
 ) {
     val categories by viewModel.categories.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    val primaryPurple = Color(0xFF7E57C2)
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { 
-                    Text(
-                        "CATEGORIES", 
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 2.sp
+                    Box(
+                        modifier = Modifier
+                            .border(
+                                border = BorderStroke(2.dp, primaryPurple),
+                                shape = RoundedCornerShape(50.dp)
+                            )
+                            .background(
+                                color = primaryPurple.copy(alpha = 0.1f),
+                                shape = RoundedCornerShape(50.dp)
+                            )
+                            .padding(horizontal = 16.dp, vertical = 6.dp) // تصغير الحشوة لتصغير الإطار
+                    ) {
+                        Text(
+                            "CATEGORIES", 
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.Black,
+                                letterSpacing = 2.sp
+                            )
                         )
-                    ) 
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Back",
+                            tint = primaryPurple,
+                            modifier = Modifier.size(30.dp)
                         )
                     }
                 },
@@ -63,7 +84,8 @@ fun CategoryListView(
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
+                    modifier = Modifier.align(Alignment.Center),
+                    color = primaryPurple
                 )
             } else {
                 if (categories.isEmpty()) {
@@ -99,13 +121,26 @@ fun CategoryList(
 
 @Composable
 fun CategoryItem(category: Category) {
+    val primaryPurple = Color(0xFF7E57C2)
+    val lightGray = Color(0xFFF5F5F5)
+    val icon = when(category.name.lowercase().trim()) {
+        "programming" -> Icons.Default.Code
+        "algorithms" -> Icons.Default.CompassCalibration
+        "databases" -> Icons.Default.Storage
+        "cybersecurity" -> Icons.Default.Security
+        "data science" -> Icons.Default.BarChart
+        "artificial intelligence" -> Icons.Default.AutoAwesome
+        "web development" -> Icons.Default.Language
+        else -> Icons.Default.Category
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp),
+            .height(130.dp),
         shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = lightGray)
     ) {
         Row(
             modifier = Modifier
@@ -113,32 +148,31 @@ fun CategoryItem(category: Category) {
                 .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Category Icon
             Surface(
-                modifier = Modifier.size(80.dp),
+                modifier = Modifier.size(70.dp),
                 shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                color = primaryPurple.copy(alpha = 0.1f)
             ) {
                 Icon(
-                    painter = painterResource(id = category.iconRes),
+                    imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier
                         .padding(16.dp)
                         .fillMaxSize(),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = primaryPurple
                 )
             }
             
             Spacer(modifier = Modifier.width(20.dp))
             
-            // Text Details
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = category.name,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.Black
                 )
                 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -161,20 +195,11 @@ fun EmptyCategoriesMessage(modifier: Modifier = Modifier) {
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "📂",
-            style = MaterialTheme.typography.displayLarge,
-        )
+        Text(text = "📂", style = MaterialTheme.typography.displayLarge)
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "No categories available",
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Complete the TODO exercises in TP2",
-            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

@@ -1,10 +1,13 @@
 package com.ElOuedUniv.maktaba.presentation.book
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -31,25 +34,52 @@ fun BookListView(
     viewModel: BookViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val primaryPurple = Color(0xFF7E57C2)
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { 
-                    Text(
-                        "MY LIBRARY", 
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 2.sp
+                navigationIcon = {
+                    IconButton(onClick = {}) {
+                        Icon(
+                            imageVector = Icons.Default.Home, 
+                            contentDescription = "Home View", 
+                            tint = primaryPurple,
+                            modifier = Modifier.size(32.dp)
                         )
-                    ) 
+                    }
+                },
+                title = { 
+                    Box(
+                        modifier = Modifier
+                            .border(
+                                border = BorderStroke(2.dp, primaryPurple),
+                                shape = RoundedCornerShape(50.dp)
+                            )
+                            .background(
+                                color = primaryPurple.copy(alpha = 0.1f),
+                                shape = RoundedCornerShape(50.dp)
+                            )
+                            .padding(horizontal = 28.dp, vertical = 8.dp) // تكبير الإطار قليلاً عبر زيادة الحشوة
+                    ) {
+                        Text(
+                            "MY LIBRARY", 
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.Black, // تغيير لون الخط للأسود
+                                letterSpacing = 2.sp
+                            )
+                        )
+                    }
                 },
                 actions = {
-                    IconButton(onClick = {}) {
-                        Icon(Icons.Default.GridView, contentDescription = "Grid View")
-                    }
                     IconButton(onClick = onCategoriesClick) {
-                        Icon(Icons.Default.List, contentDescription = "Categories")
+                        Icon(
+                            imageVector = Icons.Default.List, 
+                            contentDescription = "Categories", 
+                            tint = primaryPurple,
+                            modifier = Modifier.size(32.dp)
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -60,8 +90,8 @@ fun BookListView(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddBookClick,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                containerColor = primaryPurple,
+                contentColor = Color.White,
                 shape = androidx.compose.foundation.shape.CircleShape
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Book")
@@ -75,7 +105,10 @@ fun BookListView(
                 .background(MaterialTheme.colorScheme.background)
         ) {
             if (uiState.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center),
+                    color = primaryPurple
+                )
             } else {
                 if (uiState.books.isEmpty()) {
                     EmptyBooksMessage(modifier = Modifier.align(Alignment.Center))
@@ -122,7 +155,6 @@ fun BookCard(book: Book, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Book Cover Image
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -138,7 +170,7 @@ fun BookCard(book: Book, onClick: () -> Unit) {
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Default.Bookmark,
+                        imageVector = Icons.Default.Info,
                         contentDescription = null,
                         modifier = Modifier.size(48.dp).align(Alignment.Center),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer
@@ -146,7 +178,6 @@ fun BookCard(book: Book, onClick: () -> Unit) {
                 }
             }
 
-            // Book Details
             Column(
                 modifier = Modifier
                     .padding(12.dp)
@@ -157,7 +188,8 @@ fun BookCard(book: Book, onClick: () -> Unit) {
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
-                    minLines = 2
+                    minLines = 2,
+                    color = Color.Black
                 )
                 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -180,9 +212,7 @@ fun BookCard(book: Book, onClick: () -> Unit) {
                         )
                     }
                     
-                    val statusText = if (book.nbPages > 0) "Reading" else "Finished"
-                    val statusIcon = if (book.nbPages > 0) Icons.Default.Bookmark else Icons.Default.CheckCircle
-                    val statusColor = if (book.nbPages > 0) MaterialTheme.colorScheme.primary else Color(0xFF4CAF50)
+                    val statusColor = Color(0xFF4CAF50)
 
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
@@ -192,14 +222,14 @@ fun BookCard(book: Book, onClick: () -> Unit) {
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = statusIcon,
+                                imageVector = Icons.Default.CheckCircle,
                                 contentDescription = null,
                                 modifier = Modifier.size(12.dp),
                                 tint = statusColor
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = statusText,
+                                text = "Ready",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
                                 color = statusColor
@@ -218,20 +248,11 @@ fun EmptyBooksMessage(modifier: Modifier = Modifier) {
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "📚",
-            style = MaterialTheme.typography.displayLarge
-        )
+        Text(text = "📚", style = MaterialTheme.typography.displayLarge)
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "No books in your library",
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Click the + button to add a new book",
-            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
