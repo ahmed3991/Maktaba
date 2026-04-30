@@ -1,9 +1,12 @@
 package com.ElOuedUniv.maktaba.presentation.category
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -13,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,24 +32,41 @@ fun CategoryListView(
 ) {
     val categories by viewModel.categories.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    val primaryPurple = Color(0xFF7E57C2)
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { 
-                    Text(
-                        "CATEGORIES", 
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 2.sp
+                    Box(
+                        modifier = Modifier
+                            .border(
+                                border = BorderStroke(2.dp, primaryPurple),
+                                shape = RoundedCornerShape(50.dp)
+                            )
+                            .background(
+                                color = primaryPurple.copy(alpha = 0.1f),
+                                shape = RoundedCornerShape(50.dp)
+                            )
+                            .padding(horizontal = 16.dp, vertical = 6.dp) // تصغير الحشوة لتصغير الإطار
+                    ) {
+                        Text(
+                            "CATEGORIES", 
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.Black,
+                                letterSpacing = 2.sp
+                            )
                         )
-                    ) 
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Back",
+                            tint = primaryPurple,
+                            modifier = Modifier.size(30.dp)
                         )
                     }
                 },
@@ -63,7 +84,8 @@ fun CategoryListView(
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
+                    modifier = Modifier.align(Alignment.Center),
+                    color = primaryPurple
                 )
             } else {
                 if (categories.isEmpty()) {
@@ -99,6 +121,8 @@ fun CategoryList(
 
 @Composable
 fun CategoryItem(category: Category) {
+    val primaryPurple = Color(0xFF7E57C2)
+    val lightGray = Color(0xFFF5F5F5)
     val icon = when(category.name.lowercase().trim()) {
         "programming" -> Icons.Default.Code
         "algorithms" -> Icons.Default.CompassCalibration
@@ -115,8 +139,8 @@ fun CategoryItem(category: Category) {
             .fillMaxWidth()
             .height(130.dp),
         shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = lightGray)
     ) {
         Row(
             modifier = Modifier
@@ -127,7 +151,7 @@ fun CategoryItem(category: Category) {
             Surface(
                 modifier = Modifier.size(70.dp),
                 shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                color = primaryPurple.copy(alpha = 0.1f)
             ) {
                 Icon(
                     imageVector = icon,
@@ -135,7 +159,7 @@ fun CategoryItem(category: Category) {
                     modifier = Modifier
                         .padding(16.dp)
                         .fillMaxSize(),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = primaryPurple
                 )
             }
             
@@ -147,7 +171,8 @@ fun CategoryItem(category: Category) {
                 Text(
                     text = category.name,
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.ExtraBold
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.Black
                 )
                 
                 Spacer(modifier = Modifier.height(4.dp))

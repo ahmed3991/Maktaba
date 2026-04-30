@@ -9,5 +9,6 @@ data class Book(
     @SerialName("Title") val title: String,
     @SerialName("Nb_page") val nbPages: Int,
     @SerialName("Image_url") val imageUrl: String? = null,
-    @SerialName("Pdf_url") val pdfUrl: String? = null
+    @SerialName("Pdf_url") val pdfUrl: String? = null,
+    @SerialName("video_url") val videoUrl: String? = null // الحقل الجديد للفيديو
 )

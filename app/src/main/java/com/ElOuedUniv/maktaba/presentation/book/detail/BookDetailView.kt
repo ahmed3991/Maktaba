@@ -24,8 +24,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.ElOuedUniv.maktaba.data.model.Book
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,36 +80,24 @@ fun BookDetailView(
                         .fillMaxSize()
                         .verticalScroll(scrollState)
                 ) {
-                    // 🖼️ Hero Section (تحسين عرض الصورة)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(400.dp) // زيادة الارتفاع قليلاً لتناسب الصور الطولية للكتب
-                            .background(Color(0xFFEDE7F6)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (!book.imageUrl.isNullOrEmpty()) {
-                            AsyncImage(
-                                model = book.imageUrl,
-                                contentDescription = book.title,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop // تغيير إلى Crop لملء المساحة بشكل أجمل
-                            )
+                    // 📺 YouTube Player Section (إذا توفر الرابط)
+                    if (!book.videoUrl.isNullOrBlank()) {
+                        val videoId = extractYouTubeVideoId(book.videoUrl)
+                        if (videoId != null) {
+                            YouTubePlayerContainer(videoId = videoId)
                         } else {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = null,
-                                modifier = Modifier.size(100.dp),
-                                tint = Color(0xFFD1C4E9)
-                            )
+                            // إذا فشل استخراج الـ ID، نعرض الصورة كالعادة
+                            BookHeroImage(book)
                         }
+                    } else {
+                        BookHeroImage(book)
                     }
 
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp)
-                            .offset(y = (-30).dp), // زيادة الـ offset ليعطي شكل تداخل احترافي
+                            .offset(y = (-30).dp),
                         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
                         elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White)
@@ -157,12 +150,68 @@ fun BookDetailView(
                     }
                 }
             } else {
-                 // عرض رسالة في حال عدم العثور على الكتاب
                  Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                      Text("Book details could not be loaded.")
                  }
             }
         }
+    }
+}
+
+@Composable
+fun BookHeroImage(book: Book) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(400.dp)
+            .background(Color(0xFFEDE7F6)),
+        contentAlignment = Alignment.Center
+    ) {
+        if (!book.imageUrl.isNullOrEmpty()) {
+            AsyncImage(
+                model = book.imageUrl,
+                contentDescription = book.title,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Default.Info,
+                contentDescription = null,
+                modifier = Modifier.size(100.dp),
+                tint = Color(0xFFD1C4E9)
+            )
+        }
+    }
+}
+
+@Composable
+fun YouTubePlayerContainer(videoId: String) {
+    AndroidView(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(250.dp)
+            .background(Color.Black),
+        factory = { context ->
+            YouTubePlayerView(context).apply {
+                addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
+                    override fun onReady(youTubePlayer: YouTubePlayer) {
+                        youTubePlayer.cueVideo(videoId, 0f)
+                    }
+                })
+            }
+        }
+    )
+}
+
+fun extractYouTubeVideoId(url: String): String? {
+    val pattern = "(?<=watch\\?v=|/videos/|embed/|youtu.be/|/v/|/e/|watch\\?v%3D|watch\\?feature=player_embedded&v=|%2Fvideos%2F|embed%2F|youtu.be%2F|%2Fv%2F)[^#&?\\n]*"
+    val compiledPattern = java.util.regex.Pattern.compile(pattern)
+    val matcher = compiledPattern.matcher(url)
+    return if (matcher.find()) {
+        matcher.group()
+    } else {
+        null
     }
 }
 
