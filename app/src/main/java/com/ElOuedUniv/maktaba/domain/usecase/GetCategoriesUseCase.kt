@@ -11,4 +11,4 @@ class GetCategoriesUseCase(
     operator fun invoke(): Flow<List<Category>> {
         return categoryRepository.getAllCategories()
     }
-}
+}DeleteBookUseCase
