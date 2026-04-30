@@ -24,13 +24,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.ElOuedUniv.maktaba.data.model.Book
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,18 +76,7 @@ fun BookDetailView(
                         .fillMaxSize()
                         .verticalScroll(scrollState)
                 ) {
-                    // 📺 YouTube Player Section (إذا توفر الرابط)
-                    if (!book.videoUrl.isNullOrBlank()) {
-                        val videoId = extractYouTubeVideoId(book.videoUrl)
-                        if (videoId != null) {
-                            YouTubePlayerContainer(videoId = videoId)
-                        } else {
-                            // إذا فشل استخراج الـ ID، نعرض الصورة كالعادة
-                            BookHeroImage(book)
-                        }
-                    } else {
-                        BookHeroImage(book)
-                    }
+                    BookHeroImage(book)
 
                     Card(
                         modifier = Modifier
@@ -182,36 +167,6 @@ fun BookHeroImage(book: Book) {
                 tint = Color(0xFFD1C4E9)
             )
         }
-    }
-}
-
-@Composable
-fun YouTubePlayerContainer(videoId: String) {
-    AndroidView(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(250.dp)
-            .background(Color.Black),
-        factory = { context ->
-            YouTubePlayerView(context).apply {
-                addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
-                    override fun onReady(youTubePlayer: YouTubePlayer) {
-                        youTubePlayer.cueVideo(videoId, 0f)
-                    }
-                })
-            }
-        }
-    )
-}
-
-fun extractYouTubeVideoId(url: String): String? {
-    val pattern = "(?<=watch\\?v=|/videos/|embed/|youtu.be/|/v/|/e/|watch\\?v%3D|watch\\?feature=player_embedded&v=|%2Fvideos%2F|embed%2F|youtu.be%2F|%2Fv%2F)[^#&?\\n]*"
-    val compiledPattern = java.util.regex.Pattern.compile(pattern)
-    val matcher = compiledPattern.matcher(url)
-    return if (matcher.find()) {
-        matcher.group()
-    } else {
-        null
     }
 }
 

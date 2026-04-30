@@ -43,6 +43,7 @@ class AddBookViewModel @Inject constructor(
                     addBookWithImage(context)
                 }
             }
+            else -> {}
         }
     }
 
