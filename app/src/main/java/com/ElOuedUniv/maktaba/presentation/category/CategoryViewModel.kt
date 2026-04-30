@@ -4,12 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ElOuedUniv.maktaba.data.model.Category
 import com.ElOuedUniv.maktaba.domain.usecase.GetCategoriesUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class CategoryViewModel(
+@HiltViewModel
+class CategoryViewModel @Inject constructor(
     private val getCategoriesUseCase: GetCategoriesUseCase
 ) : ViewModel() {
 
@@ -27,7 +30,6 @@ class CategoryViewModel(
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                // TODO: Use GetCategoriesUseCase instead of dummy data
                 val categoryList = getCategoriesUseCase()
                 _categories.value = categoryList
             } catch (e: Exception) {
@@ -36,6 +38,7 @@ class CategoryViewModel(
             }
         }
     }
+
     fun getCategoryById(id: String): Category? {
         return _categories.value.find { it.id == id }
     }

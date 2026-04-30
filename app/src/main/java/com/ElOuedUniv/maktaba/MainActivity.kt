@@ -4,16 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import com.ElOuedUniv.maktaba.data.repository.CategoryRepositoryImpl
-import com.ElOuedUniv.maktaba.domain.usecase.GetCategoriesUseCase
-import com.ElOuedUniv.maktaba.presentation.book.BookListView
+import com.ElOuedUniv.maktaba.presentation.navigation.NavGraph
 import com.ElOuedUniv.maktaba.presentation.theme.MaktabaTheme
-import com.ElOuedUniv.maktaba.presentation.view.CategoryListView
-import com.ElOuedUniv.maktaba.presentation.viewmodel.CategoryViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -21,26 +13,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
-
-        val categoryRepository = CategoryRepositoryImpl()
-        val getCategoriesUseCase = GetCategoriesUseCase(categoryRepository)
-        val categoryViewModel = CategoryViewModel(getCategoriesUseCase)
-
         setContent {
             MaktabaTheme {
-                var showCategories by remember { mutableStateOf(false) }
-
-                if (showCategories) {
-                    CategoryListView(
-                        viewModel = categoryViewModel,
-                        onBackClick = { showCategories = false }
-                    )
-                } else {
-                    BookListView(
-                        onCategoriesClick = { showCategories = true }
-                    )
-                }
+                NavGraph()
             }
         }
     }

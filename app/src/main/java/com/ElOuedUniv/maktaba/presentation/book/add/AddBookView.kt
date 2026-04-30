@@ -57,9 +57,9 @@ fun AddBookView(
                 label = { Text("Pages") },
                 modifier = Modifier.fillMaxWidth()
             )
-            
+
             Spacer(modifier = Modifier.height(16.dp))
-            
+
             Button(
                 onClick = { viewModel.onAction(AddBookUiAction.OnAddClick) },
                 modifier = Modifier.fillMaxWidth()

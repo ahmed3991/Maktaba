@@ -1,4 +1,5 @@
-package com.ElOuedUniv.maktaba.presentation.view
+package com.ElOuedUniv.maktaba.presentation.category
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,16 +13,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.ElOuedUniv.maktaba.data.model.Category
 import com.ElOuedUniv.maktaba.presentation.viewmodel.CategoryViewModel
-import android.widget.Toast
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.platform.LocalContext
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryListView(
-    viewModel: CategoryViewModel,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    viewModel: CategoryViewModel = hiltViewModel()
 ) {
     val categories by viewModel.categories.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
@@ -62,7 +62,6 @@ fun CategoryListView(
                 } else {
                     CategoryList(
                         categories = categories,
-                        viewModel = viewModel,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -70,45 +69,33 @@ fun CategoryListView(
         }
     }
 }
+
 @Composable
 fun CategoryList(
     categories: List<Category>,
-    viewModel: CategoryViewModel,
     modifier: Modifier = Modifier
 ) {
-    Column {
-        // --- الـ Bonus 1: عرض العدد الإجمالي ---
-        Text(
-            text = "Total Categories: ${categories.size}",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(16.dp)
-        )
-        LazyColumn(
-            modifier = modifier,
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(categories) { category ->
-                CategoryItem(category= category, viewModel = viewModel)
-            }
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(categories) { category ->
+            CategoryItem(category = category)
         }
     }
 }
+
 @Composable
-fun CategoryItem(category: Category ,viewModel: CategoryViewModel) {
-    val context =LocalContext.current
+fun CategoryItem(category: Category) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(8.dp),
+        modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
-                .clickable{
-                    val found = viewModel.getCategoryById(category.id)
-                    Toast.makeText(context, "Selected ID: ${found?.id}", Toast.LENGTH_SHORT).show()
-                }
         ) {
             Text(
                 text = category.name,
@@ -116,8 +103,6 @@ fun CategoryItem(category: Category ,viewModel: CategoryViewModel) {
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
-
-            // إضافة الوصف (Description)
             Text(
                 text = category.description,
                 style = MaterialTheme.typography.bodyMedium,
@@ -141,12 +126,6 @@ fun EmptyCategoriesMessage(modifier: Modifier = Modifier) {
         Text(
             text = "No categories available",
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Complete the TODO exercises in TP2",
-            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

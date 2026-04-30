@@ -11,12 +11,37 @@ import javax.inject.Singleton
 class BookRepositoryImpl @Inject constructor() : BookRepository {
 
     // قائمة قابلة للتعديل
-    private val booksList = mutableListOf(
-        Book(isbn = "978-0-13-468599-1", title = "Clean Code", nbPages = 464),
-        Book(isbn = "978-0-20-161622-4", title = "The Pragmatic Programmer", nbPages = 410),
-        Book(isbn = "978-0-20-163361-0", title = "Design Patterns", nbPages = 433),
-        Book(isbn = "978-0-20-148567-7", title = "Refactoring", nbPages = 309),
-        Book(isbn = "978-0-59-600712-6", title = "Head First Design Patterns", nbPages = 473)
+        private val booksList = mutableListOf(
+            Book(
+                isbn = "978-0-13-468599-1",
+                title = "Clean Code",
+                nbPages = 464,
+                imageUrl = "https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg"
+            ),
+    Book(
+    isbn = "978-0-20-161622-4",
+    title = "The Pragmatic Programmer",
+    nbPages = 410,
+    imageUrl = "https://covers.openlibrary.org/b/isbn/9780201616224-L.jpg"
+    ),
+    Book(
+    isbn = "978-0-20-163361-0",
+    title = "Design Patterns",
+    nbPages = 433,
+    imageUrl = "https://covers.openlibrary.org/b/isbn/9780201633610-L.jpg"
+    ),
+    Book(
+    isbn = "978-0-20-148567-7",
+    title = "Refactoring",
+    nbPages = 309,
+    imageUrl = "https://covers.openlibrary.org/b/isbn/9780201485677-L.jpg"
+    ),
+    Book(
+    isbn = "978-0-59-600712-6",
+    title = "Head First Design Patterns",
+    nbPages = 473,
+    imageUrl = "https://covers.openlibrary.org/b/isbn/9780596007126-L.jpg"
+    )
     )
 
     // يبث التغييرات تلقائياً

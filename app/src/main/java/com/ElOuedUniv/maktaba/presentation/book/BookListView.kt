@@ -1,8 +1,12 @@
 package com.ElOuedUniv.maktaba.presentation.book
 
+import androidx.compose.foundation.clickable
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
@@ -21,24 +25,11 @@ import com.ElOuedUniv.maktaba.data.model.Book
 @Composable
 fun BookListView(
     onCategoriesClick: () -> Unit = {},
+    onAddBookClick: () -> Unit = {},
+    onBookClick: (String) -> Unit = {},
     viewModel: BookViewModel = hiltViewModel()
 ) {
-    // ✅ نستخدم uiState بدل books و isLoading المنفصلين
     val uiState by viewModel.uiState.collectAsState()
-
-    // ✅ نعرض الـ Dialog لما isAddingBook = true
-    if (uiState.isAddingBook) {
-        AddBookDialog(
-            onDismiss = {
-                viewModel.onAction(BookUiAction.OnDismissAddBook)
-            },
-            onConfirm = { title, isbn, pages ->
-                viewModel.onAction(
-                    BookUiAction.OnAddBookConfirm(title, isbn, pages)
-                )
-            }
-        )
-    }
 
     Scaffold(
         topBar = {
@@ -59,10 +50,7 @@ fun BookListView(
             )
         },
         floatingActionButton = {
-            // ✅ ربط الـ FAB بالـ Action
-            FloatingActionButton(onClick = {
-                viewModel.onAction(BookUiAction.OnAddBookClick)
-            }) {
+            FloatingActionButton(onClick = onAddBookClick) {
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = "Add Book"
@@ -85,8 +73,9 @@ fun BookListView(
                         modifier = Modifier.align(Alignment.Center)
                     )
                 } else {
-                    BookList(
+                    BookGrid(
                         books = uiState.books,
+                        onBookClick = onBookClick,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -96,68 +85,72 @@ fun BookListView(
 }
 
 @Composable
-fun BookList(
+fun BookGrid(
     books: List<Book>,
+    onBookClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
         modifier = modifier,
         contentPadding = PaddingValues(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(books) { book ->
-            BookItem(book = book)
+            BookCard(
+                book = book,
+                onBookClick = onBookClick
+            )
         }
     }
 }
 
 @Composable
-fun BookItem(book: Book) {
+
+fun BookCard(
+    book: Book,
+    onBookClick: (String) -> Unit
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onBookClick(book.isbn) },
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-                text = book.title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+            // صورة الكتاب
+            AsyncImage(
+                model = book.imageUrl,
+                contentDescription = book.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(150.dp)
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+
+            Column(
+                modifier = Modifier.padding(8.dp)
             ) {
-                Column {
-                    Text(
-                        text = "ISBN:",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = if (book.isbn.isEmpty()) "Not set" else book.isbn,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = "Pages:",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = if (book.nbPages == 0) "Not set" else "${book.nbPages}",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+                Text(
+                    text = book.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = book.readingStatus.name,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
         }
     }
 }
+
 
 @Composable
 fun EmptyBooksMessage(modifier: Modifier = Modifier) {
@@ -173,12 +166,6 @@ fun EmptyBooksMessage(modifier: Modifier = Modifier) {
         Text(
             text = "No books in your library",
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Complete the TODO exercises in BookRepository.kt",
-            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
