@@ -32,16 +32,20 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.ElOuedUniv.maktaba.data.model.Book
+import com.ElOuedUniv.maktaba.presentation.viewmodel.CategoryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookListView(
     viewModel: BookViewModel = hiltViewModel(),
+    categoryViewModel: CategoryViewModel = hiltViewModel(),
     onBookClick: (String) -> Unit,
     onCategoriesClick: () -> Unit,
     onAddBookClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val categories by categoryViewModel.categories.collectAsState()
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         viewModel.onAction(BookUiAction.OnRefresh)
@@ -65,7 +69,13 @@ fun BookListView(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onAddBookClick,
+                onClick = {
+                    if (categories.isEmpty()) {
+                        android.widget.Toast.makeText(context, "Please add a category first before adding a book.", android.widget.Toast.LENGTH_LONG).show()
+                    } else {
+                        onAddBookClick()
+                    }
+                },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {

@@ -1,5 +1,7 @@
 package com.ElOuedUniv.maktaba.data.model
 
+import kotlinx.serialization.Serializable
+
 /**
  * Book data model
  * Represents a book in the library
@@ -8,9 +10,11 @@ package com.ElOuedUniv.maktaba.data.model
  * @property title Book title
  * @property nbPages Number of pages in the book
  */
+@Serializable
 data class Book(
     val isbn: String,
     val title: String,
     val nbPages: Int,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val categoryId: String? = null
 )

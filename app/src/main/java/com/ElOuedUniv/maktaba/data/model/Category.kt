@@ -1,5 +1,7 @@
 package com.ElOuedUniv.maktaba.data.model
 
+import kotlinx.serialization.Serializable
+
 /**
  * Category data model
  * Represents a book category in the library
@@ -8,6 +10,7 @@ package com.ElOuedUniv.maktaba.data.model
  * @property name Category name (e.g., "Fiction", "Science", "History")
  * @property description Brief description of the category
  */
+@Serializable
 data class Category(
     val id: String,
     val name: String,

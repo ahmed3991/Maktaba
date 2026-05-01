@@ -16,7 +16,7 @@ class CategoryRepositoryImpl : CategoryRepository {
      * In-memory list of categories
      * In a real app, this data would come from a database or API
      */
-    private val categoriesList = listOf(
+    private val categoriesList = mutableListOf(
         Category(
             id = "1",
             name = "Programming",
@@ -66,5 +66,9 @@ class CategoryRepositoryImpl : CategoryRepository {
      */
     override fun getCategoryById(id: String): Category? {
         return categoriesList.find { it.id == id }
+    }
+
+    override suspend fun addCategory(category: Category) {
+        categoriesList.add(category)
     }
 }

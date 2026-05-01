@@ -25,9 +25,12 @@ import javax.inject.Inject
  *
  * @param getCategoriesUseCase Use case for retrieving categories (injected by Hilt)
  */
+import com.ElOuedUniv.maktaba.domain.usecase.AddCategoryUseCase
+
 @HiltViewModel
 class CategoryViewModel @Inject constructor(
-    private val getCategoriesUseCase: GetCategoriesUseCase
+    private val getCategoriesUseCase: GetCategoriesUseCase,
+    private val addCategoryUseCase: AddCategoryUseCase
 ) : ViewModel() {
 
     // Private mutable state for internal use
@@ -105,5 +108,12 @@ class CategoryViewModel @Inject constructor(
      */
     fun getCategoryById(id: String): Category? {
         return categories.value.find { it.id == id }
+    }
+
+    fun addCategory(category: Category) {
+        viewModelScope.launch {
+            addCategoryUseCase(category)
+            loadCategories() // Refresh list after adding
+        }
     }
 }

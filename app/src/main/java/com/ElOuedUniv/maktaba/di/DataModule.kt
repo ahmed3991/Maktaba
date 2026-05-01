@@ -4,10 +4,15 @@ import com.ElOuedUniv.maktaba.data.repository.BookRepository
 import com.ElOuedUniv.maktaba.data.repository.BookRepositoryImpl
 import com.ElOuedUniv.maktaba.data.repository.CategoryRepository
 import com.ElOuedUniv.maktaba.data.repository.CategoryRepositoryImpl
+import com.ElOuedUniv.maktaba.data.repository.SupabaseBookRepositoryImpl
+import com.ElOuedUniv.maktaba.data.repository.SupabaseCategoryRepositoryImpl
+import io.github.jan.supabase.SupabaseClient
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.Context
 import javax.inject.Singleton
 
 /**
@@ -38,8 +43,11 @@ object DataModule {
      */
     @Provides
     @Singleton
-    fun provideBookRepository(): BookRepository {
-        return BookRepositoryImpl()
+    fun provideBookRepository(
+        supabaseClient: SupabaseClient,
+        @ApplicationContext context: Context
+    ): BookRepository {
+        return SupabaseBookRepositoryImpl(supabaseClient, context)
     }
 
     /**
@@ -52,7 +60,7 @@ object DataModule {
      */
     @Provides
     @Singleton
-    fun provideCategoryRepository(): CategoryRepository {
-        return CategoryRepositoryImpl()
+    fun provideCategoryRepository(supabaseClient: SupabaseClient): CategoryRepository {
+        return SupabaseCategoryRepositoryImpl(supabaseClient)
     }
 }

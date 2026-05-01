@@ -26,4 +26,10 @@ interface CategoryRepository {
      * @return The category if found, null otherwise
      */
     fun getCategoryById(id: String): Category?
+
+    /**
+     * Add a new category to the repository
+     * @param category The category to add
+     */
+    suspend fun addCategory(category: Category)
 }

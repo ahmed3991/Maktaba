@@ -10,13 +10,24 @@ import com.ElOuedUniv.maktaba.presentation.book.AddBookScreen
 import com.ElOuedUniv.maktaba.presentation.book.BookDetailScreen
 import com.ElOuedUniv.maktaba.presentation.book.BookListView
 import com.ElOuedUniv.maktaba.presentation.screens.CategoryListScreen
+import com.ElOuedUniv.maktaba.presentation.screens.OnboardingView
 
 @Composable
-fun NavGraph(navController: NavHostController) {
+fun NavGraph(navController: NavHostController, startDestination: String) {
     NavHost(
         navController = navController,
-        startDestination = Screen.BookList.route
+        startDestination = startDestination
     ) {
+        composable(route = Screen.Onboarding.route) {
+            OnboardingView(
+                onStartClicked = {
+                    navController.navigate(Screen.BookList.route) {
+                        popUpTo(Screen.Onboarding.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
         composable(route = Screen.BookList.route) {
             BookListView(
                 onBookClick = { isbn ->

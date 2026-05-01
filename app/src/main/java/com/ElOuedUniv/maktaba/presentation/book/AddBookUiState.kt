@@ -8,6 +8,7 @@ data class AddBookUiState(
     val titleError: String? = null,
     val isbnError: String? = null,
     val pagesError: String? = null,
+    val categoryId: String? = null,
     val isFormValid: Boolean = false,
     val isSuccess: Boolean = false
 )

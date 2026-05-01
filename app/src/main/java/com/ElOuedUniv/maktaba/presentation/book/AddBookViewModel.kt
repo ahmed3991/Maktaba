@@ -10,15 +10,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.ElOuedUniv.maktaba.domain.usecase.GetCategoriesUseCase
 import javax.inject.Inject
 
 @HiltViewModel
 class AddBookViewModel @Inject constructor(
-    private val addBookUseCase: AddBookUseCase
+    private val addBookUseCase: AddBookUseCase,
+    private val getCategoriesUseCase: GetCategoriesUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddBookUiState())
     val uiState: StateFlow<AddBookUiState> = _uiState.asStateFlow()
+
+    private val _categories = MutableStateFlow<List<com.ElOuedUniv.maktaba.data.model.Category>>(emptyList())
+    val categories: StateFlow<List<com.ElOuedUniv.maktaba.data.model.Category>> = _categories.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _categories.value = getCategoriesUseCase()
+        }
+    }
 
     fun onAction(action: AddBookUiAction) {
         when (action) {
@@ -32,6 +43,10 @@ class AddBookViewModel @Inject constructor(
             }
             is AddBookUiAction.OnPagesChange -> {
                 _uiState.update { it.copy(pages = action.pages) }
+                validateInputs()
+            }
+            is AddBookUiAction.OnCategoryChange -> {
+                _uiState.update { it.copy(categoryId = action.categoryId) }
                 validateInputs()
             }
             is AddBookUiAction.OnCoverImageSelected -> {
@@ -60,7 +75,10 @@ class AddBookViewModel @Inject constructor(
         val pagesIsEmpty = pages.isBlank()
         val finalPagesError = if (pagesIsEmpty) "Pages must be a positive number" else pagesError
 
-        val isFormValid = titleError == null && isbnError == null && finalPagesError == null
+        val categoryId = _uiState.value.categoryId
+        val categoryError = if (categoryId == null && _categories.value.isNotEmpty()) "Please select a category" else null
+
+        val isFormValid = titleError == null && isbnError == null && finalPagesError == null && categoryError == null
 
         _uiState.update {
             it.copy(
@@ -80,7 +98,8 @@ class AddBookViewModel @Inject constructor(
                     isbn = state.isbn,
                     title = state.title,
                     nbPages = state.pages.toIntOrNull() ?: 0,
-                    imageUrl = state.imageUrl
+                    imageUrl = state.imageUrl,
+                    categoryId = state.categoryId
                 )
                 addBookUseCase(newBook)
                 _uiState.update { it.copy(isSuccess = true) }
