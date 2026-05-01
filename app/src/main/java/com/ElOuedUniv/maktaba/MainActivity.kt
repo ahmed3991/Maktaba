@@ -4,32 +4,59 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
-import com.ElOuedUniv.maktaba.data.repository.BookRepository
-import com.ElOuedUniv.maktaba.domain.usecase.GetBooksUseCase
-import com.ElOuedUniv.maktaba.presentation.screens.BookListScreen
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.ElOuedUniv.maktaba.presentation.book.BookListView
+import com.ElOuedUniv.maktaba.presentation.screens.CategoryListScreen
 import com.ElOuedUniv.maktaba.presentation.theme.MaktabaTheme
-import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Main Activity - Entry point of the application
- * Sets up the MVVM architecture and displays the BookListScreen
+ *
+ * @AndroidEntryPoint tells Hilt that this Activity participates in DI.
+ * Hilt will generate the code needed to inject dependencies into this Activity.
+ *
+ * Notice how we NO LONGER manually create repositories, use cases, and ViewModels!
+ * Hilt handles all of that automatically through:
+ * - DataModule → provides repositories
+ * - DomainModule → provides use cases
+ * - @HiltViewModel → provides ViewModels
+ * - hiltViewModel() → retrieves ViewModels in Composables
  */
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        
-        // Manual Dependency Injection (Simple approach for learning)
-        // In a real app, you would use Hilt or Koin for DI
-        val bookRepository = BookRepository()
-        val getBooksUseCase = GetBooksUseCase(bookRepository)
-        val bookViewModel = BookViewModel(getBooksUseCase)
-        
+
+        // ✅ No more manual dependency creation!
+        // Before (TP2): val bookRepository = BookRepositoryImpl()
+        //               val getBooksUseCase = GetBooksUseCase(bookRepository)
+        //               val bookViewModel = BookViewModel(getBooksUseCase)
+        // Now: Hilt does all of this automatically!
+
         setContent {
             MaktabaTheme {
-                BookListScreen(viewModel = bookViewModel)
+                val context = LocalContext.current
+                val sharedPref = context.getSharedPreferences("MaktabaPrefs", Context.MODE_PRIVATE)
+                val hasCompletedOnboarding = sharedPref.getBoolean("hasCompletedOnboarding", false)
+
+                val startDestination = if (hasCompletedOnboarding) {
+                    com.ElOuedUniv.maktaba.presentation.navigation.Screen.BookList.route
+                } else {
+                    com.ElOuedUniv.maktaba.presentation.navigation.Screen.Onboarding.route
+                }
+
+                val navController = androidx.navigation.compose.rememberNavController()
+                com.ElOuedUniv.maktaba.presentation.navigation.NavGraph(
+                    navController = navController,
+                    startDestination = startDestination
+                )
             }
         }
     }
