@@ -15,19 +15,19 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
             id = "1",
             name = "Programming",
             description = "Books about software development and coding",
-            iconRes = android.R.drawable.ic_menu_preferences
+            iconRes = " android.R.drawable.ic_menu_preferences"
         ),
         Category(
             id = "2",
             name = "Algorithms",
             description = "Books about algorithms and data structures",
-            iconRes = android.R.drawable.ic_menu_compass
+            iconRes = "android.R.drawable.ic_menu_compass"
         ),
         Category(
             id = "3",
             name = "Databases",
             description = "Books about database design and management",
-            iconRes = android.R.drawable.ic_menu_save
+            iconRes = "android.R.drawable.ic_menu_save"
         )
     )
 
