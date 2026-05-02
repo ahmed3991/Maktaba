@@ -1,15 +1,13 @@
 package com.ElOuedUniv.maktaba.data.model
 
-/**
- * Book data model
- * Represents a book in the library
- *
- * @property isbn International Standard Book Number (unique identifier)
- * @property title Book title
- * @property nbPages Number of pages in the book
- */
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class Book(
-    val isbn: String,
-    val title: String,
-    val nbPages: Int
+    @SerialName("Isbn") val isbn: String,
+    @SerialName("Title") val title: String,
+    @SerialName("Nb_page") val nbPages: Int,
+    @SerialName("Image_url") val imageUrl: String? = null,
+    @SerialName("Pdf_url") val pdfUrl: String? = null
 )
