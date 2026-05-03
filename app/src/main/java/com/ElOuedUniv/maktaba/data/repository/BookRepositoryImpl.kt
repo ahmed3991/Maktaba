@@ -31,8 +31,12 @@ class BookRepositoryImpl @Inject constructor() : BookRepository {
         return _booksList.find { it.isbn == isbn }
     }
 
-    override fun addBook(book: Book) {
+    override fun addBook(book: Book, imageUri: android.net.Uri?) {
         _booksList.add(book)
+        booksFlow.tryEmit(_booksList.toList())
+    }
+    override suspend fun deleteBook(isbn: String) {
+        _booksList.removeIf { it.isbn == isbn }
         booksFlow.tryEmit(_booksList.toList())
     }
 }

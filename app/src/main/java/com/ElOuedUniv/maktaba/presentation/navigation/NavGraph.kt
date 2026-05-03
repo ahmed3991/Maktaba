@@ -1,5 +1,11 @@
 package com.ElOuedUniv.maktaba.presentation.navigation
 
+import androidx.compose.runtime.*
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.runtime.remember
+import com.ElOuedUniv.maktaba.presentation.book.BookViewModel
+import androidx.compose.ui.platform.LocalContext
+import com.ElOuedUniv.maktaba.data.OnboardingPreferences
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -15,9 +21,22 @@ import com.ElOuedUniv.maktaba.presentation.onboarding.OnboardingView
 fun NavGraph(
     navController: NavHostController = rememberNavController()
 ) {
+    val context = LocalContext.current
+    val onboardingPreferences = remember { OnboardingPreferences(context) }
+
+    val hasCompleted by onboardingPreferences.hasCompletedOnboarding
+        .collectAsState(initial = null)
+
+    if (hasCompleted == null) return
+
+    val startDestination = if (hasCompleted == true)
+        Screen.BookList.route
+    else
+        Screen.Onboarding.route
+
     NavHost(
         navController = navController,
-        startDestination = Screen.Onboarding.route
+        startDestination = startDestination
     ) {
         composable(Screen.Onboarding.route) {
             OnboardingView(
@@ -28,27 +47,44 @@ fun NavGraph(
                 }
             )
         }
-        
+
         composable(Screen.BookList.route) {
+            val bookViewModel: BookViewModel = hiltViewModel()
             BookListView(
                 onCategoriesClick = { navController.navigate(Screen.CategoryList.route) },
                 onAddBookClick = { navController.navigate(Screen.AddBook.route) },
-                onBookClick = { isbn -> 
+                onBookClick = { isbn ->
                     navController.navigate(Screen.BookDetail.createRoute(isbn))
+                },
+                viewModel = bookViewModel
+            )
+        }
+
+        composable(Screen.AddBook.route) {
+            val parentEntry = remember(it) {
+                navController.getBackStackEntry(Screen.BookList.route)
+            }
+            val bookViewModel: BookViewModel = hiltViewModel(parentEntry)
+            AddBookView(
+                onBackClick = {
+                    bookViewModel.loadBooks()
+                    navController.popBackStack()
                 }
             )
         }
-        
-        composable(Screen.BookDetail.route) {
-            BookDetailView(onBackClick = { navController.popBackStack() })
+
+        composable(Screen.BookDetail.route) { backStackEntry ->
+            val isbn = backStackEntry.arguments?.getString("isbn") ?: ""
+            BookDetailView(
+                isbn = isbn,
+                onBackClick = { navController.popBackStack() }
+            )
         }
-        
+
         composable(Screen.CategoryList.route) {
             CategoryListView(onBackClick = { navController.popBackStack() })
         }
-        
-        composable(Screen.AddBook.route) {
-            AddBookView(onBackClick = { navController.popBackStack() })
-        }
+
+
     }
 }

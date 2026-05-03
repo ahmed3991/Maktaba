@@ -3,6 +3,7 @@ package com.ElOuedUniv.maktaba.domain.di
 import com.ElOuedUniv.maktaba.data.repository.BookRepository
 import com.ElOuedUniv.maktaba.data.repository.CategoryRepository
 import com.ElOuedUniv.maktaba.domain.usecase.AddBookUseCase
+import com.ElOuedUniv.maktaba.domain.usecase.DeleteBookUseCase
 import com.ElOuedUniv.maktaba.domain.usecase.GetBooksUseCase
 import com.ElOuedUniv.maktaba.domain.usecase.GetCategoriesUseCase
 import dagger.Module
@@ -45,5 +46,12 @@ object DomainModule {
         bookRepository: BookRepository
     ): com.ElOuedUniv.maktaba.domain.usecase.GetBookByIsbnUseCase {
         return com.ElOuedUniv.maktaba.domain.usecase.GetBookByIsbnUseCase(bookRepository)
+    }
+    @Provides
+    @Singleton
+    fun provideDeleteBookUseCase(
+        bookRepository: BookRepository
+    ): DeleteBookUseCase {
+        return DeleteBookUseCase(bookRepository)
     }
 }
