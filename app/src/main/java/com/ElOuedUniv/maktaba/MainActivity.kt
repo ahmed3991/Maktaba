@@ -29,9 +29,7 @@ class MainActivity : ComponentActivity() {
                         onBackClick = { showCategories = false }
                     )
                 } else {
-                    BookListView(
-                        onCategoriesClick = { showCategories = true }
-                    )
+                    BookListView()
                 }
             }
         }
