@@ -1,10 +1,11 @@
 package com.ElOuedUniv.maktaba.data.model
 
-import androidx.annotation.DrawableRes
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class Category(
     val id: String,
     val name: String,
-    val description: String,
-    @DrawableRes val iconRes: Int
+    val description: String = "",
+    val iconRes: Int = 0
 )
