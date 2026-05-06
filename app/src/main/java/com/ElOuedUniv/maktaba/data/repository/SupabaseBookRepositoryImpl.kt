@@ -3,6 +3,7 @@ package com.ElOuedUniv.maktaba.data.repository
 import android.content.Context
 import android.net.Uri
 import android.webkit.MimeTypeMap
+import com.ElOuedUniv.maktaba.data.local.LocalBookPersistence
 import com.ElOuedUniv.maktaba.data.local.LocalMaktabaSeeds
 import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.data.remote.SupabaseConfig
@@ -25,11 +26,12 @@ import kotlinx.coroutines.launch
 class SupabaseBookRepositoryImpl @Inject constructor(
     private val supabaseClient: SupabaseClient?,
     private val config: SupabaseConfig,
+    private val localBookPersistence: LocalBookPersistence,
     @param:ApplicationContext private val context: Context
 ) : BookRepository {
 
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val fallbackBooks = LocalMaktabaSeeds.books().toMutableList()
+    private val fallbackBooks = loadInitialFallbackBooks().toMutableList()
     private val booksFlow = MutableStateFlow(
         if (config.isConfigured) emptyList() else fallbackBooks.toList()
     )
@@ -51,6 +53,7 @@ class SupabaseBookRepositoryImpl @Inject constructor(
             val localBook = book.copy(imageUrl = localImageUri ?: book.imageUrl)
             fallbackBooks.removeAll { it.isbn == localBook.isbn }
             fallbackBooks.add(0, localBook)
+            localBookPersistence.saveBooks(fallbackBooks)
             booksFlow.value = fallbackBooks.toList()
             return
         }
@@ -107,5 +110,10 @@ class SupabaseBookRepositoryImpl @Inject constructor(
         }
 
         return client.storage.from(SupabaseConfig.BOOK_COVERS_BUCKET).publicUrl(coverPath)
+    }
+
+    private fun loadInitialFallbackBooks(): List<Book> {
+        val savedBooks = localBookPersistence.readBooks()
+        return if (savedBooks.isNotEmpty()) savedBooks else LocalMaktabaSeeds.books()
     }
 }

@@ -113,6 +113,12 @@ object LocalMaktabaSeeds {
             title = "Head First Java",
             nbPages = 688,
             imageUrl = "https://covers.openlibrary.org/b/isbn/9780596009205-L.jpg"
+        ),
+        Book(
+            isbn = "9781491904244",
+            title = "Kotlin for Android Developers",
+            nbPages = 384,
+            imageUrl = "https://covers.openlibrary.org/b/isbn/9781491904244-L.jpg"
         )
     )
 

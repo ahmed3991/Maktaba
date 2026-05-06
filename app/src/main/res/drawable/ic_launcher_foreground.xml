@@ -1,33 +1,7 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#17223B"
-        android:pathData="M20,24h68a6,6 0,0 1,6 6v48a6,6 0,0 1,-6 6h-68a6,6 0,0 1,-6 -6v-48a6,6 0,0 1,6 -6z" />
-    <path
-        android:fillColor="#54C6F9"
-        android:pathData="M20,24h68a6,6 0,0 1,6 6v10h-80v-10a6,6 0,0 1,6 -6z" />
-    <path
-        android:fillColor="#0B1020"
-        android:pathData="M26,31m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0" />
-    <path
-        android:fillColor="#0B1020"
-        android:pathData="M34,31m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0" />
-    <path
-        android:fillColor="#0B1020"
-        android:pathData="M42,31m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0" />
-    <path
-        android:fillColor="#54C6F9"
-        android:pathData="M37,54l-9,8l9,8l3.2,-3.2l-5.8,-4.8l5.8,-4.8z" />
-    <path
-        android:fillColor="#2DD4BF"
-        android:pathData="M71,54l9,8l-9,8l-3.2,-3.2l5.8,-4.8l-5.8,-4.8z" />
-    <path
-        android:fillColor="#F7B955"
-        android:pathData="M58.5,48l-8.5,27h4.7l8.5,-27z" />
-    <path
-        android:fillColor="#8CA3C7"
-        android:pathData="M28,79h52v3h-52z" />
-</vector>
+<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="10dp">
+    <bitmap
+        android:gravity="center"
+        android:src="@drawable/launcher_book" />
+</inset>
