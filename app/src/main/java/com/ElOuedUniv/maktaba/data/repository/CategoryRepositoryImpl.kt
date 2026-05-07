@@ -6,9 +6,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import javax.inject.Inject
 
-class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
+// تمت إزالة @Inject لتجنب التضارب مع SupabaseCategoryRepositoryImpl
+class CategoryRepositoryImpl : CategoryRepository {
 
     private val _categoriesList = listOf(
         Category(
@@ -40,7 +40,8 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
         emitAll(categoriesFlow)
     }
 
-    override fun getCategoryById(id: String): Category? {
+    override suspend fun getCategoryById(id: String): Category? {
         return _categoriesList.find { it.id == id }
     }
+
 }

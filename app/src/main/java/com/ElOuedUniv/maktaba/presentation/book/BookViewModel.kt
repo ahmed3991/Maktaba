@@ -53,13 +53,20 @@ class BookViewModel @Inject constructor(
                 _uiState.update { it.copy(isAddingBook = false) }
             }
             is BookUiAction.OnAddBookConfirm -> {
+
                 val newBook = Book(
                     isbn = action.isbn,
                     title = action.title,
                     nbPages = action.nbPages
                 )
-                addBookUseCase(newBook)
-                _uiState.update { it.copy(isAddingBook = false) }
+
+                viewModelScope.launch {
+                    addBookUseCase(newBook, null)
+
+                    _uiState.update {
+                        it.copy(isAddingBook = false)
+                    }
+                }
             }
         }
     }

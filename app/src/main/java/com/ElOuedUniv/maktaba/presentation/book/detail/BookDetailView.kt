@@ -15,14 +15,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookDetailView(
@@ -35,36 +36,43 @@ fun BookDetailView(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { 
+                title = {
                     Text(
-                        "BOOK DETAILS", 
+                        "BOOK DETAILS",
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 2.sp
                         )
-                    ) 
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
                     }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                }
             )
         }
     ) { padding ->
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(MaterialTheme.colorScheme.background)
         ) {
+
             if (uiState.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+
             } else if (uiState.book != null) {
+
                 val book = uiState.book!!
+
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -72,27 +80,35 @@ fun BookDetailView(
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Hero Section: Book Cover
+
+                    // 📕 COVER IMAGE
                     Card(
                         modifier = Modifier
                             .fillMaxWidth(0.9f)
                             .aspectRatio(0.7f),
                         shape = MaterialTheme.shapes.extraLarge,
-                        elevation = CardDefaults.cardElevation(defaultElevation = 16.dp)
+                        elevation = CardDefaults.cardElevation(16.dp)
                     ) {
+
                         Box(modifier = Modifier.fillMaxSize()) {
-                            if (book.imageUrl != null) {
+
+                            if (book.imageUrl != null && book.imageUrl.isNotBlank()) {
+
                                 AsyncImage(
                                     model = book.imageUrl,
                                     contentDescription = book.title,
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
+
                             } else {
+
                                 Icon(
                                     imageVector = Icons.Default.Book,
                                     contentDescription = null,
-                                    modifier = Modifier.size(120.dp).align(Alignment.Center),
+                                    modifier = Modifier
+                                        .size(120.dp)
+                                        .align(Alignment.Center),
                                     tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                                 )
                             }
@@ -101,17 +117,17 @@ fun BookDetailView(
 
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    // Title Section
+                    // 📌 TITLE
                     Text(
                         text = book.title,
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        textAlign = TextAlign.Center
                     )
 
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    // Metadata Section
+                    // 📊 INFO CARD
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
@@ -119,20 +135,24 @@ fun BookDetailView(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                         )
                     ) {
+
                         Column(modifier = Modifier.padding(20.dp)) {
-                            // Reading Status
+                            // Reading Progress
                             MetadataItem(
                                 icon = Icons.Default.MenuBook,
                                 label = "Reading Status:",
-                                value = if (book.nbPages > 0) "75% Reading" else "Not started"
+                                value = if (book.nbPages > 0) "In progress" else "Not started"
                             ) {
                                 Spacer(modifier = Modifier.height(8.dp))
+
                                 LinearProgressIndicator(
-                                    progress = { if (book.nbPages > 0) 0.75f else 0f },
-                                    modifier = Modifier.fillMaxWidth().height(8.dp),
-                                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                    progress = {
+                                        if (book.nbPages > 0) 0.75f else 0f
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(8.dp),
+                                    strokeCap = StrokeCap.Round
                                 )
                             }
 
@@ -141,14 +161,17 @@ fun BookDetailView(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f)
                             )
 
+                            // Pages + ISBN
                             Row(modifier = Modifier.fillMaxWidth()) {
+
                                 Box(modifier = Modifier.weight(1f)) {
                                     MetadataItem(
-                                        icon = Icons.Default.Straighten, // Ruler
+                                        icon = Icons.Default.Straighten,
                                         label = "Pages:",
                                         value = if (book.nbPages > 0) "${book.nbPages}" else "Not set"
                                     )
                                 }
+
                                 Box(modifier = Modifier.weight(1f)) {
                                     MetadataItem(
                                         icon = Icons.AutoMirrored.Filled.List,
@@ -166,12 +189,14 @@ fun BookDetailView(
                             MetadataItem(
                                 icon = Icons.Default.Fingerprint,
                                 label = "Format:",
-                                value = "Hardcover (Premium)"
+                                value = "Hardcover"
                             )
                         }
                     }
                 }
+
             } else {
+
                 Text(
                     text = uiState.errorMessage ?: "Book not found",
                     modifier = Modifier.align(Alignment.Center),
