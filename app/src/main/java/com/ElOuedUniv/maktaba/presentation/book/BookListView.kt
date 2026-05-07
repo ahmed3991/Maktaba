@@ -35,14 +35,14 @@ fun BookListView(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { 
+                title = {
                     Text(
-                        "MY LIBRARY", 
+                        "MY LIBRARY",
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 2.sp
                         )
-                    ) 
+                    )
                 },
                 actions = {
                     IconButton(onClick = {}) {
@@ -159,9 +159,9 @@ fun BookCard(book: Book, onClick: () -> Unit) {
                     maxLines = 2,
                     minLines = 2
                 )
-                
+
                 Spacer(modifier = Modifier.height(8.dp))
-                
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -179,7 +179,7 @@ fun BookCard(book: Book, onClick: () -> Unit) {
                             fontWeight = FontWeight.Medium
                         )
                     }
-                    
+
                     val statusText = if (book.nbPages > 0) "Reading" else "Finished"
                     val statusIcon = if (book.nbPages > 0) Icons.Default.Bookmark else Icons.Default.CheckCircle
                     val statusColor = if (book.nbPages > 0) MaterialTheme.colorScheme.primary else Color(0xFF4CAF50)
