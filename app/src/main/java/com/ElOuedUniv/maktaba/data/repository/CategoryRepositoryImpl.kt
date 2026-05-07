@@ -1,5 +1,6 @@
 package com.ElOuedUniv.maktaba.data.repository
 
+import com.ElOuedUniv.maktaba.R
 import com.ElOuedUniv.maktaba.data.model.Category
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -15,25 +16,28 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
             id = "1",
             name = "Programming",
             description = "Books about software development and coding"
+
         ),
         Category(
             id = "2",
             name = "Algorithms",
             description = "Books about algorithms and data structures"
+
         ),
         Category(
             id = "3",
             name = "Databases",
             description = "Books about database design and management"
+
         )
     )
 
     private val categoriesFlow = MutableSharedFlow<List<Category>>(replay = 1).apply {
         tryEmit(_categoriesList)
     }
-    
+
     override fun getAllCategories(): Flow<List<Category>> = flow {
-        delay(2000) // Simulate delay
+        delay(2000) // تأخير لمحاكاة جلب البيانات من الإنترنت
         emitAll(categoriesFlow)
     }
 
