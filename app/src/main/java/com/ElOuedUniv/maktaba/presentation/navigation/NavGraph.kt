@@ -15,11 +15,12 @@ import com.ElOuedUniv.maktaba.presentation.onboarding.OnboardingView
 
 @Composable
 fun NavGraph(
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    startDestination: String = Screen.Onboarding.route
 ) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Onboarding.route
+        startDestination = startDestination
     ) {
         composable(Screen.Onboarding.route) {
             OnboardingView(
@@ -35,9 +36,6 @@ fun NavGraph(
             BookListView(
                 onCategoriesClick = { navController.navigate(Screen.CategoryList.route) },
                 onAddBookClick = { navController.navigate(Screen.AddBook.createRoute()) },
-                onEditBookClick = { isbn -> 
-                    navController.navigate(Screen.AddBook.createRoute(isbn))
-                },
                 onBookClick = { isbn -> 
                     navController.navigate(Screen.BookDetail.createRoute(isbn))
                 }
@@ -45,7 +43,12 @@ fun NavGraph(
         }
         
         composable(Screen.BookDetail.route) {
-            BookDetailView(onBackClick = { navController.popBackStack() })
+            BookDetailView(
+                onBackClick = { navController.popBackStack() },
+                onEditClick = { isbn ->
+                    navController.navigate(Screen.AddBook.createRoute(isbn))
+                }
+            )
         }
         
         composable(Screen.CategoryList.route) {

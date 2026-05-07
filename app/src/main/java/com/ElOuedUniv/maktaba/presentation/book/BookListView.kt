@@ -1,6 +1,8 @@
 package com.ElOuedUniv.maktaba.presentation.book
 
+import androidx.compose.animation.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -15,292 +17,291 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.ElOuedUniv.maktaba.data.model.Book
+import coil.compose.AsyncImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookListView(
-    onCategoriesClick: () -> Unit = {},
     onAddBookClick: () -> Unit = {},
-    onEditBookClick: (String) -> Unit = {},
+    onCategoriesClick: () -> Unit = {},
     onBookClick: (String) -> Unit = {},
     viewModel: BookViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var showDeleteDialog by remember { mutableStateOf<String?>(null) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedCategoryId by remember { mutableStateOf<String?>(null) }
+    var showOnlyFavorites by remember { mutableStateOf(false) }
+
+    val filteredBooks = uiState.books.filter { 
+        (it.title.contains(searchQuery, ignoreCase = true) || it.isbn.contains(searchQuery)) &&
+        (selectedCategoryId == null || it.categoryId == selectedCategoryId) &&
+        (!showOnlyFavorites || it.isFavorite)
+    }
+
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshBooks()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Scaffold(
+        containerColor = Color(0xFFF8F9FA),
         topBar = {
-            Column {
-                CenterAlignedTopAppBar(
-                    title = { 
+            Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
+                TopAppBar(
+                    title = {
                         Text(
-                            "MY LIBRARY", 
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 2.sp
-                            )
-                        ) 
+                            text = "مكتبتي",
+                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+                        )
                     },
                     actions = {
                         IconButton(onClick = onCategoriesClick) {
-                            Icon(Icons.Default.List, contentDescription = "Categories")
+                            Icon(Icons.Default.Category, contentDescription = "Categories")
                         }
-                    },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background
-                    )
+                    }
                 )
                 
-                // Search Bar
+                // شريط البحث
                 OutlinedTextField(
-                    value = uiState.searchQuery,
-                    onValueChange = { viewModel.onAction(BookUiAction.OnSearchQueryChange(it)) },
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    placeholder = { Text("Search by title or ISBN...") },
+                    placeholder = { Text("بحث عن كتاب...") },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = {
-                        if (uiState.searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { viewModel.onAction(BookUiAction.OnSearchQueryChange("")) }) {
-                                Icon(Icons.Default.Close, contentDescription = null)
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(Icons.Default.Clear, contentDescription = null)
                             }
                         }
                     },
                     shape = RoundedCornerShape(12.dp),
-                    singleLine = true
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedBorderColor = Color.LightGray.copy(alpha = 0.5f)
+                    )
                 )
 
-                // Category Filter chips
+                // تصنيفات سريعة
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     item {
                         FilterChip(
-                            selected = uiState.selectedCategoryId == null,
-                            onClick = { viewModel.onAction(BookUiAction.OnCategoryFilterSelect(null)) },
-                            label = { Text("All") }
+                            selected = !showOnlyFavorites && selectedCategoryId == null,
+                            onClick = { 
+                                showOnlyFavorites = false
+                                selectedCategoryId = null 
+                            },
+                            label = { Text("الكل") },
+                            leadingIcon = { Icon(Icons.Default.LibraryBooks, null, modifier = Modifier.size(18.dp)) }
                         )
                     }
-                    items(uiState.categories) { category ->
+                    item {
                         FilterChip(
-                            selected = uiState.selectedCategoryId == category.id,
-                            onClick = { viewModel.onAction(BookUiAction.OnCategoryFilterSelect(category.id)) },
-                            label = { Text(category.name) }
+                            selected = showOnlyFavorites,
+                            onClick = { 
+                                showOnlyFavorites = !showOnlyFavorites
+                                if (showOnlyFavorites) selectedCategoryId = null
+                            },
+                            label = { Text("المفضلة") },
+                            leadingIcon = { 
+                                Icon(
+                                    imageVector = if (showOnlyFavorites) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                    tint = if (showOnlyFavorites) Color.Red else MaterialTheme.colorScheme.onSurfaceVariant
+                                ) 
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Color.Red.copy(alpha = 0.1f),
+                                selectedLabelColor = Color.Red
+                            )
                         )
+                    }
+                    
+                    if (!showOnlyFavorites) {
+                        items(uiState.categories) { category ->
+                            FilterChip(
+                                selected = selectedCategoryId == category.id,
+                                onClick = { selectedCategoryId = category.id },
+                                label = { Text(category.name) }
+                            )
+                        }
                     }
                 }
             }
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { onAddBookClick() },
+            LargeFloatingActionButton(
+                onClick = onAddBookClick,
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = androidx.compose.foundation.shape.CircleShape
+                shape = CircleShape
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Book")
+                Icon(Icons.Default.Add, contentDescription = "إضافة كتاب", modifier = Modifier.size(36.dp))
             }
         }
     ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .background(MaterialTheme.colorScheme.background)
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            } else if (filteredBooks.isEmpty()) {
+                EmptyState(searchQuery.isNotEmpty(), showOnlyFavorites)
             } else {
-                if (uiState.filteredBooks.isEmpty()) {
-                    EmptyBooksMessage(modifier = Modifier.align(Alignment.Center))
-                } else {
-                    BookGrid(
-                        books = uiState.filteredBooks,
-                        onBookClick = onBookClick,
-                        onDeleteClick = { showDeleteDialog = it },
-                        onEditClick = onEditBookClick,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
+                BookGrid(books = filteredBooks, onBookClick = onBookClick)
             }
         }
     }
+}
 
-    // Delete Confirmation Dialog
-    if (showDeleteDialog != null) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = null },
-            title = { Text("Delete Book") },
-            text = { Text("Are you sure you want to delete this book?") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.onAction(BookUiAction.OnDeleteBook(showDeleteDialog!!))
-                        showDeleteDialog = null
-                    }
-                ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = null }) {
-                    Text("Cancel")
-                }
-            }
+@Composable
+private fun EmptyState(isSearching: Boolean, isFavoriteFilter: Boolean) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        val icon = when {
+            isSearching -> Icons.Default.SearchOff
+            isFavoriteFilter -> Icons.Default.HeartBroken
+            else -> Icons.Default.MenuBook
+        }
+        val text = when {
+            isSearching -> "لم نجد أي كتاب بهذا الاسم"
+            isFavoriteFilter -> "لا توجد كتب في المفضلة بعد"
+            else -> "مكتبتك فارغة حالياً"
+        }
+        
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(80.dp),
+            tint = Color.LightGray
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.Gray
         )
     }
 }
 
 @Composable
-fun BookGrid(
-    books: List<Book>,
-    onBookClick: (String) -> Unit,
-    onDeleteClick: (String) -> Unit,
-    onEditClick: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun BookGrid(books: List<Book>, onBookClick: (String) -> Unit) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
-        modifier = modifier,
         contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(books) { book ->
-            BookCard(
-                book = book, 
-                onClick = { onBookClick(book.isbn) },
-                onDelete = { onDeleteClick(book.isbn) },
-                onEdit = { onEditClick(book.isbn) }
-            )
+            BookItem(book = book, onClick = { onBookClick(book.isbn) })
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BookCard(book: Book, onClick: () -> Unit, onDelete: () -> Unit, onEdit: () -> Unit) {
+private fun BookItem(book: Book, onClick: () -> Unit) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(350.dp),
         onClick = onClick,
-        shape = MaterialTheme.shapes.large,
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            // Book Cover Image
+        Column {
             Box(
                 modifier = Modifier
-                    .weight(1f)
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .aspectRatio(0.75f)
+                    .background(Color.White)
             ) {
                 if (!book.imageUrl.isNullOrBlank()) {
                     AsyncImage(
                         model = book.imageUrl,
-                        contentDescription = book.title,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Default.Bookmark,
+                        Icons.Default.LocalLibrary,
                         contentDescription = null,
                         modifier = Modifier.size(48.dp).align(Alignment.Center),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        tint = Color.LightGray
                     )
                 }
                 
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    // Edit Button Overlay
-                    IconButton(
-                        onClick = onEdit,
-                        modifier = Modifier
-                            .background(Color.Black.copy(alpha = 0.3f), CircleShape)
-                            .size(32.dp)
+                // علامة المفضلة
+                if (book.isFavorite) {
+                    Surface(
+                        color = Color.White.copy(alpha = 0.9f),
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+                        shape = CircleShape,
+                        shadowElevation = 2.dp
                     ) {
                         Icon(
-                            Icons.Default.Edit, 
-                            contentDescription = "Edit", 
-                            tint = Color.White,
-                            modifier = Modifier.size(18.dp)
+                            Icons.Default.Favorite,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp).padding(4.dp),
+                            tint = Color.Red
                         )
                     }
+                }
 
-                    // Delete Button Overlay
-                    IconButton(
-                        onClick = onDelete,
-                        modifier = Modifier
-                            .background(Color.Black.copy(alpha = 0.3f), CircleShape)
-                            .size(32.dp)
+                if (book.pdfUrl != null) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                        shape = CircleShape
                     ) {
                         Icon(
-                            Icons.Default.Delete, 
-                            contentDescription = "Delete", 
-                            tint = Color.White,
-                            modifier = Modifier.size(18.dp)
+                            Icons.Default.PictureAsPdf,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp).padding(4.dp),
+                            tint = Color.White
                         )
                     }
                 }
             }
-
-            // Book Details
-            Column(
-                modifier = Modifier
-                    .padding(12.dp)
-                    .fillMaxWidth()
-            ) {
+            
+            Column(modifier = Modifier.padding(12.dp)) {
                 Text(
-                    text = book.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    minLines = 2
+                    book.title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-                
-                Spacer(modifier = Modifier.height(4.dp))
-                
                 Text(
-                    text = "ISBN: ${book.isbn}",
+                    "ISBN: ${book.isbn}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = Color.Gray
                 )
             }
         }
-    }
-}
-
-@Composable
-fun EmptyBooksMessage(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "🔍",
-            style = MaterialTheme.typography.displayLarge
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "No results found",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }

@@ -1,14 +1,10 @@
 package com.ElOuedUniv.maktaba.data.model
 
-import androidx.annotation.DrawableRes
+import kotlinx.serialization.Serializable
 
-/**
- * Data class representing a book category.
- * Updated as part of TP4 to include iconRes.
- */
+@Serializable
 data class Category(
-    val id: String,
+    val id: String? = null,
     val name: String,
-    val description: String,
-    @DrawableRes val iconRes: Int = android.R.drawable.ic_menu_agenda
+    val description: String? = null
 )
