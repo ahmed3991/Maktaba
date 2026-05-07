@@ -1,19 +1,21 @@
 package com.ElOuedUniv.maktaba.presentation.book.add
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.domain.usecase.AddBookUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
-
 @HiltViewModel
 class AddBookViewModel @Inject constructor(
     private val addBookUseCase: AddBookUseCase
 ) : ViewModel() {
-    
+
     private val _uiState = MutableStateFlow(AddBookUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -31,6 +33,10 @@ class AddBookViewModel @Inject constructor(
                 _uiState.update { it.copy(nbPages = action.pages) }
                 validateInputs()
             }
+            is AddBookUiAction.OnImageSelected -> {
+                _uiState.update { it.copy(imageUri = action.uri) }
+                validateInputs()
+            }
             AddBookUiAction.OnAddClick -> {
                 if (_uiState.value.isFormValid) {
                     addBook()
@@ -40,16 +46,29 @@ class AddBookViewModel @Inject constructor(
     }
 
     private fun validateInputs() {
-        val title = _uiState.value.title
-        val isbn = _uiState.value.isbn
-        val nbPages = _uiState.value.nbPages
+        val state = _uiState.value
 
-        val titleError = if (title.isBlank()) "Title cannot be empty" else null
-        val isbnError = if (isbn.length != 13 || isbn.any { !it.isDigit() }) "ISBN must be 13 digits" else null
-        val pagesInt = nbPages.toIntOrNull()
-        val pagesError = if (pagesInt == null || pagesInt <= 0) "Pages must be a positive number" else null
 
-        _uiState.update { 
+        val titleError = if (state.title.isBlank()) "Title cannot be empty" else null
+
+
+        val isbnError = when {
+            state.isbn.isBlank() -> "ISBN cannot be empty"
+            state.isbn.length != 13 -> "ISBN must be 13 digits"
+            state.isbn.any { !it.isDigit() } -> "ISBN must contain digits only"
+            else -> null
+        }
+
+
+        val pagesInt = state.nbPages.toIntOrNull()
+        val pagesError = when {
+            state.nbPages.isBlank() -> "Pages cannot be empty"
+            pagesInt == null -> "Pages must be a number"
+            pagesInt <= 0 -> "Pages must be positive"
+            else -> null
+        }
+
+        _uiState.update {
             it.copy(
                 titleError = titleError,
                 isbnError = isbnError,
@@ -60,13 +79,28 @@ class AddBookViewModel @Inject constructor(
     }
 
     private fun addBook() {
-        val currentState = _uiState.value
+        val state = _uiState.value
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
         val book = Book(
-            isbn = currentState.isbn,
-            title = currentState.title,
-            nbPages = currentState.nbPages.toIntOrNull() ?: 0
+            isbn = state.isbn,
+            title = state.title,
+            nbPages = state.nbPages.toIntOrNull() ?: 0,
+            imageUrl = null
         )
-        addBookUseCase(book)
-        _uiState.update { it.copy(isSuccess = true) }
+
+        viewModelScope.launch {
+            try {
+                addBookUseCase(book, state.imageUri)
+                _uiState.update { it.copy(isSuccess = true, isLoading = false) }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = "Failed to add book: ${e.localizedMessage}"
+                    )
+                }
+            }
+        }
     }
 }
