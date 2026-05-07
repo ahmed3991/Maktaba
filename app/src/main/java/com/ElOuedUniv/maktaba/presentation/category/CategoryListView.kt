@@ -62,19 +62,12 @@ fun CategoryListView(
                 .background(MaterialTheme.colorScheme.background)
         ) {
             if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 if (categories.isEmpty()) {
-                    EmptyCategoriesMessage(
-                        modifier = Modifier.align(Alignment.Center)
-                    )
+                    EmptyCategoriesMessage(modifier = Modifier.align(Alignment.Center))
                 } else {
-                    CategoryList(
-                        categories = categories,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    CategoryList(categories = categories, modifier = Modifier.fillMaxSize())
                 }
             }
         }
@@ -113,7 +106,6 @@ fun CategoryItem(category: Category) {
                 .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Category Photo
             Surface(
                 modifier = Modifier.size(80.dp),
                 shape = MaterialTheme.shapes.large,
@@ -139,18 +131,13 @@ fun CategoryItem(category: Category) {
 
             Spacer(modifier = Modifier.width(20.dp))
 
-            // Text Details
-            Column(
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = category.name,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold
                 )
-
                 Spacer(modifier = Modifier.height(4.dp))
-
                 Text(
                     text = category.description,
                     style = MaterialTheme.typography.bodyMedium,
@@ -169,10 +156,7 @@ fun EmptyCategoriesMessage(modifier: Modifier = Modifier) {
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "📂",
-            style = MaterialTheme.typography.displayLarge,
-        )
+        Text(text = "📂", style = MaterialTheme.typography.displayLarge)
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "No categories available",

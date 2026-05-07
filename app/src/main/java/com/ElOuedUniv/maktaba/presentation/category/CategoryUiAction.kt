@@ -1,10 +1,9 @@
 package com.ElOuedUniv.maktaba.presentation.category
 
-/**
- * UI Actions representing user interactions on the Category screen.
- * TODO: Student must implement and use these actions.
- */
+import android.net.Uri
+
 sealed interface CategoryUiAction {
     object RefreshCategories : CategoryUiAction
     object OnBackClick : CategoryUiAction
+    data class OnUpdateCategoryImage(val categoryId: String, val imageUri: Uri) : CategoryUiAction
 }

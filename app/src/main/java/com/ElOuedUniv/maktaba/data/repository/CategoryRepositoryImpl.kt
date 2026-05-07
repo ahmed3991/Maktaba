@@ -1,5 +1,6 @@
 package com.ElOuedUniv.maktaba.data.repository
 
+import android.net.Uri
 import com.ElOuedUniv.maktaba.data.model.Category
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -36,11 +37,16 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
     }
 
     override fun getAllCategories(): Flow<List<Category>> = flow {
-        delay(2000) // Simulate delay
+        delay(2000)
         emitAll(categoriesFlow)
     }
 
     override fun getCategoryById(id: String): Category? {
         return _categoriesList.find { it.id == id }
+    }
+
+    // ✅ إضافة الدالة الناقصة
+    override suspend fun updateCategoryImage(categoryId: String, imageUri: Uri): String {
+        return "" // ما تشتغل لأن DataModule يستخدم SupabaseCategoryRepositoryImpl
     }
 }
