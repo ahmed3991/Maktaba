@@ -14,9 +14,6 @@ import androidx.compose.ui.unit.dp
 import com.ElOuedUniv.maktaba.data.model.Book
 import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
 
-/**
- * Main screen displaying the list of books
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookListScreen(
@@ -36,17 +33,34 @@ fun BookListScreen(
             )
         }
     ) { paddingValues ->
-        Box(
+
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
-            } else {
-                if (books.isEmpty()) {
+
+            // ⭐ BONUS: Total books
+            Text(
+                text = "Total Books: ${books.size}",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(16.dp)
+            )
+
+            // ⭐ BONUS: Total pages
+            Text(
+                text = "Total Pages: ${viewModel.getTotalPages()}",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
+            )
+
+            Box(modifier = Modifier.fillMaxSize()) {
+
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                } else if (books.isEmpty()) {
                     EmptyBooksMessage(
                         modifier = Modifier.align(Alignment.Center)
                     )
@@ -61,9 +75,8 @@ fun BookListScreen(
     }
 }
 
-/**
- * Composable for displaying a list of books
- */
+/* ===================== BOOK LIST ===================== */
+
 @Composable
 fun BookList(
     books: List<Book>,
@@ -80,32 +93,34 @@ fun BookList(
     }
 }
 
-/**
- * Composable for displaying a single book item
- */
+/* ===================== BOOK ITEM ===================== */
+
 @Composable
 fun BookItem(book: Book) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        shape = MaterialTheme.shapes.medium
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
+
             Text(
                 text = book.title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
-            
+
             Spacer(modifier = Modifier.height(8.dp))
-            
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
+
                 Column {
                     Text(
                         text = "ISBN:",
@@ -113,11 +128,11 @@ fun BookItem(book: Book) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = if (book.isbn.isEmpty()) "Not set" else book.isbn,
+                        text = book.isbn.ifEmpty { "Not available" },
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
-                
+
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "Pages:",
@@ -125,7 +140,8 @@ fun BookItem(book: Book) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = if (book.nbPages == 0) "Not set" else "${book.nbPages}",
+                        text = if (book.nbPages == 0) "Not available"
+                        else "${book.nbPages}",
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -134,9 +150,8 @@ fun BookItem(book: Book) {
     }
 }
 
-/**
- * Composable for displaying empty state message
- */
+/* ===================== EMPTY STATE ===================== */
+
 @Composable
 fun EmptyBooksMessage(modifier: Modifier = Modifier) {
     Column(
@@ -147,15 +162,19 @@ fun EmptyBooksMessage(modifier: Modifier = Modifier) {
             text = "📚",
             style = MaterialTheme.typography.displayLarge
         )
+
         Spacer(modifier = Modifier.height(16.dp))
+
         Text(
             text = "No books in your library",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+
         Spacer(modifier = Modifier.height(8.dp))
+
         Text(
-            text = "Complete the TODO exercises in BookRepository.kt",
+            text = "Complete BookRepository exercises",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
