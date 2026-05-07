@@ -21,18 +21,44 @@ class BookRepositoryImpl @Inject constructor() : BookRepository {
     private val booksFlow = MutableSharedFlow<List<Book>>(replay = 1).apply {
         tryEmit(_booksList.toList())
     }
-    
+
     override fun getAllBooks(): Flow<List<Book>> = flow {
         delay(2000) // Simulate delay
         emitAll(booksFlow)
     }
 
-    override fun getBookByIsbn(isbn: String): Book? {
+    override suspend fun getBookByIsbn(isbn: String): Book? {
         return _booksList.find { it.isbn == isbn }
     }
 
-    override fun addBook(book: Book) {
+    override suspend fun addBook(book: Book) {
         _booksList.add(book)
         booksFlow.tryEmit(_booksList.toList())
+    }
+
+    override suspend fun deleteBook(isbn: String): Boolean {
+        val removed = _booksList.removeAll { it.isbn == isbn }
+        if (removed) {
+            booksFlow.tryEmit(_booksList.toList())
+        }
+        return removed
+    }
+
+    override suspend fun addBookWithFiles(
+        title: String,
+        isbn: String,
+        nbPages: Int,
+        imageBytes: ByteArray?,
+        pdfBytes: ByteArray?
+    ): Boolean {
+        // Implementation for mock repository
+        val newBook = Book(
+            isbn = isbn,
+            title = title,
+            nbPages = nbPages,
+            imageUrl = null
+        )
+        addBook(newBook)
+        return true
     }
 }

@@ -14,19 +14,19 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
         Category(
             id = "1",
             name = "Programming",
-            description = "Books about software development and coding",
+            description = "Software development and coding",
             iconRes = android.R.drawable.ic_menu_preferences
         ),
         Category(
             id = "2",
             name = "Algorithms",
-            description = "Books about algorithms and data structures",
+            description = "Algorithms and data structures",
             iconRes = android.R.drawable.ic_menu_compass
         ),
         Category(
             id = "3",
             name = "Databases",
-            description = "Books about database design and management",
+            description = "Database design and management",
             iconRes = android.R.drawable.ic_menu_save
         )
     )
@@ -36,11 +36,11 @@ class CategoryRepositoryImpl @Inject constructor() : CategoryRepository {
     }
     
     override fun getAllCategories(): Flow<List<Category>> = flow {
-        delay(2000) // Simulate delay
+        delay(1000)
         emitAll(categoriesFlow)
     }
 
-    override fun getCategoryById(id: String): Category? {
+    override suspend fun getCategoryById(id: String): Category? {
         return _categoriesList.find { it.id == id }
     }
 }
