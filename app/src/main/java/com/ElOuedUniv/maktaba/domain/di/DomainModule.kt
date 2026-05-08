@@ -39,3 +39,4 @@ object DomainModule {
         return AddBookUseCase(bookRepository)
     }
 }
+
