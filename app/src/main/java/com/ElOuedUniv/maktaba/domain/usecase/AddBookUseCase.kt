@@ -7,7 +7,7 @@ import javax.inject.Inject
 class AddBookUseCase @Inject constructor(
     private val bookRepository: BookRepository
 ) {
-    suspend operator fun invoke(book: Book) {
+    operator fun invoke(book: Book) {
         bookRepository.addBook(book)
     }
 }
