@@ -18,8 +18,8 @@ object SupabaseModule {
     @Singleton
     fun provideSupabaseClient(): SupabaseClient {
         return createSupabaseClient(
-            supabaseUrl = "https://mlheqegpteyyxwyjlryp.supabas.co",
-            supabaseKey = "key"
+            supabaseUrl = "https://eptrtftbzruwodopngat.supabase.co",
+            supabaseKey = "sb_publishable_AOogKC17n_taR1iKukthDQ_qIUSdcsw"
         ) {
             install(Postgrest)
             install(Storage)
