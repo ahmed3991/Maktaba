@@ -4,32 +4,38 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
-import com.ElOuedUniv.maktaba.data.repository.BookRepository
-import com.ElOuedUniv.maktaba.domain.usecase.GetBooksUseCase
-import com.ElOuedUniv.maktaba.presentation.screens.BookListScreen
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.ElOuedUniv.maktaba.presentation.navigation.NavGraph
+import com.ElOuedUniv.maktaba.presentation.navigation.Screen
 import com.ElOuedUniv.maktaba.presentation.theme.MaktabaTheme
-import com.ElOuedUniv.maktaba.presentation.viewmodel.BookViewModel
+import com.ElOuedUniv.maktaba.utlis.DataStoreManager
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
-/**
- * Main Activity - Entry point of the application
- * Sets up the MVVM architecture and displays the BookListScreen
- */
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    
+    @Inject
+    lateinit var dataStoreManager: DataStoreManager
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         
-        // Manual Dependency Injection (Simple approach for learning)
-        // In a real app, you would use Hilt or Koin for DI
-        val bookRepository = BookRepository()
-        val getBooksUseCase = GetBooksUseCase(bookRepository)
-        val bookViewModel = BookViewModel(getBooksUseCase)
-        
         setContent {
+            val isOnboardingCompleted by dataStoreManager.getOnBoarding().collectAsState(initial = null)
+            
             MaktabaTheme {
-                BookListScreen(viewModel = bookViewModel)
+                if (isOnboardingCompleted != null) {
+                    NavGraph(
+                        startDestination = if (isOnboardingCompleted == true) {
+                            Screen.BookList.route
+                        } else {
+                            Screen.Onboarding.route
+                        }
+                    )
+                }
             }
         }
     }
